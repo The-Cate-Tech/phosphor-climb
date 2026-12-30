@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Phosphor Climb
+GenericName=Certification Game
+Comment=Get certified one step at a time, with drills that are really checked
+Exec=phosphor-climb
+Icon=io.github.the_cate_tech.PhosphorClimb
+Terminal=false
+Categories=Education;
+Keywords=phosphor;certification;exam;rhcsa;rhce;rhca;red hat;linux;study;learn;xp;streak;
+StartupNotify=true
+StartupWMClass=io.github.the_cate_tech.PhosphorClimb
