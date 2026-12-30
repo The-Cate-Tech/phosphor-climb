@@ -21,7 +21,15 @@ fn ridge() -> Vec<(f64, f64)> {
     v
 }
 
-pub fn draw(area: &gtk::DrawingArea, c: &cairo::Context, w: i32, h: i32, g: &Game) {
+/// How far up the main route, in camps: 1.5 is halfway from RHCSA to RHCE.
+pub fn progress(g: &Game) -> f64 {
+    let part: Vec<f64> = CAMPS.iter().map(|(id, _)| g.reached(id)).collect();
+    let full = part.iter().take_while(|p| **p >= 1.0).count();
+    full as f64 + part.get(full).copied().unwrap_or(0.0)
+}
+
+/// `shown` is where the climber is drawn, which glides toward `progress`. `pulse` runs 0 to 1.
+pub fn draw(area: &gtk::DrawingArea, c: &cairo::Context, w: i32, h: i32, g: &Game, shown: f64, pulse: f64) {
     let (w, h) = (f64::from(w), f64::from(h));
     let fg = area.color();
     let (r, gr, b) = (f64::from(fg.red()), f64::from(fg.green()), f64::from(fg.blue()));
@@ -61,7 +69,7 @@ pub fn draw(area: &gtk::DrawingArea, c: &cairo::Context, w: i32, h: i32, g: &Gam
     let part: Vec<f64> = CAMPS.iter().map(|(id, _)| g.reached(id)).collect();
     let full = part.iter().take_while(|p| **p >= 1.0).count();
     let progress = full as f64 + part.get(full).copied().unwrap_or(0.0);
-    let steps = progress * (BENDS.len() + 1) as f64;
+    let steps = shown * (BENDS.len() + 1) as f64;
     let mut here = pts[0];
     if steps > 0.0 {
         green();
@@ -129,4 +137,10 @@ pub fn draw(area: &gtk::DrawingArea, c: &cairo::Context, w: i32, h: i32, g: &Gam
     green();
     c.arc(here.0, here.1, 7.0, 0.0, std::f64::consts::TAU);
     let _ = c.fill();
+    if pulse > 0.0 {
+        c.set_source_rgba(0.29, 0.87, 0.50, 0.55 * (1.0 - pulse));
+        c.set_line_width(2.0);
+        c.arc(here.0, here.1, 7.0 + 13.0 * pulse, 0.0, std::f64::consts::TAU);
+        let _ = c.stroke();
+    }
 }

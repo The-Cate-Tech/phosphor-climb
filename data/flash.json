@@ -1,0 +1,1336 @@
+{
+ "cards": [
+  {
+   "id": "tools-1",
+   "area": "o-tools",
+   "q": "Send both the output and the errors of a command to out.txt",
+   "a": [
+    "cmd > out.txt 2>&1",
+    "cmd 2>&1 > out.txt",
+    "cmd > out.txt 2>1",
+    "cmd | out.txt"
+   ],
+   "why": "Order matters: send the output to the file first, then point errors at the same place."
+  },
+  {
+   "id": "tools-2",
+   "area": "o-tools",
+   "q": "Add a command's output to the end of a file, keeping what's there",
+   "a": [
+    "cmd >> file",
+    "cmd > file",
+    "cmd << file",
+    "cmd |> file"
+   ],
+   "why": "> starts the file over. >> appends."
+  },
+  {
+   "id": "tools-3",
+   "area": "o-tools",
+   "q": "Show only the lines of /etc/passwd that start with root",
+   "a": [
+    "grep '^root' /etc/passwd",
+    "grep 'root$' /etc/passwd",
+    "grep -v '^root' /etc/passwd",
+    "grep '*root' /etc/passwd"
+   ],
+   "why": "^ is the start of a line, $ the end. -v turns the match around."
+  },
+  {
+   "id": "tools-4",
+   "area": "o-tools",
+   "q": "Which grep option prints how many lines match, instead of the lines?",
+   "a": [
+    "-c",
+    "-n",
+    "-l",
+    "-o"
+   ],
+   "why": "-n adds line numbers, -l prints file names, -o prints only the matching part."
+  },
+  {
+   "id": "tools-5",
+   "area": "o-tools",
+   "q": "Create a gzip-compressed tar archive of /etc",
+   "a": [
+    "tar -czf etc.tar.gz /etc",
+    "tar -xzf etc.tar.gz /etc",
+    "tar -cjf etc.tar.gz /etc",
+    "tar -tzf etc.tar.gz /etc"
+   ],
+   "why": "c creates, x extracts, t lists. z is gzip, j is bzip2."
+  },
+  {
+   "id": "tools-6",
+   "area": "o-tools",
+   "q": "List what's inside a tar archive without unpacking it",
+   "a": [
+    "tar -tf archive.tar",
+    "tar -xf archive.tar",
+    "tar -cf archive.tar",
+    "tar -rf archive.tar"
+   ],
+   "why": "t lists. x would unpack it, c would overwrite it, r appends to it."
+  },
+  {
+   "id": "tools-7",
+   "area": "o-tools",
+   "q": "Which tar option compresses with xz?",
+   "a": [
+    "-J",
+    "-j",
+    "-z",
+    "-Z"
+   ],
+   "why": "Capital J is xz, small j is bzip2, z is gzip."
+  },
+  {
+   "id": "tools-8",
+   "area": "o-tools",
+   "q": "Make b a hard link to the file a",
+   "a": [
+    "ln a b",
+    "ln -s a b",
+    "link -s a b",
+    "mv a b"
+   ],
+   "why": "ln without -s makes a hard link. -s makes a symbolic one."
+  },
+  {
+   "id": "tools-9",
+   "area": "o-tools",
+   "q": "What is true of a hard link?",
+   "a": [
+    "It is the same inode as the original",
+    "It can point to another file system",
+    "It breaks when the original is deleted",
+    "It can point to a directory"
+   ],
+   "why": "Both names are the same file. Deleting one name leaves the other."
+  },
+  {
+   "id": "tools-10",
+   "area": "o-tools",
+   "q": "What does mode 640 give?",
+   "a": [
+    "Owner read and write, group read, others nothing",
+    "Owner everything, group read, others nothing",
+    "Owner read and write, group write, others read",
+    "Owner read, group read and write, others nothing"
+   ],
+   "why": "6 is read plus write, 4 is read, 0 is nothing."
+  },
+  {
+   "id": "tools-11",
+   "area": "o-tools",
+   "q": "Which bit on a directory makes new files in it get the directory's group?",
+   "a": [
+    "Set-group-ID (chmod g+s)",
+    "Sticky (chmod o+t)",
+    "Set-user-ID (chmod u+s)",
+    "Execute (chmod g+x)"
+   ],
+   "why": "That's how a shared team folder keeps everything in the team's group."
+  },
+  {
+   "id": "tools-12",
+   "area": "o-tools",
+   "q": "What does the sticky bit do on a directory like /tmp?",
+   "a": [
+    "Only a file's owner or root can delete the file",
+    "New files get the directory's group",
+    "Nobody can create files there",
+    "Files there can't be executed"
+   ],
+   "why": "Everyone can write in /tmp, but not remove each other's files."
+  },
+  {
+   "id": "tools-13",
+   "area": "o-tools",
+   "q": "Copy report.txt to /tmp on the machine web1 as alice",
+   "a": [
+    "scp report.txt alice@web1:/tmp/",
+    "scp alice@web1 report.txt /tmp/",
+    "ssh alice@web1 cp report.txt /tmp/",
+    "cp report.txt alice@web1/tmp/"
+   ],
+   "why": "scp takes source, then user@host:path. The colon is what makes it remote."
+  },
+  {
+   "id": "tools-14",
+   "area": "o-tools",
+   "q": "Search the short descriptions of all man pages for a keyword",
+   "a": [
+    "man -k keyword",
+    "man -f keyword",
+    "man -w keyword",
+    "man -a keyword"
+   ],
+   "why": "-k is the same as apropos. -f only finds a page with exactly that name."
+  },
+  {
+   "id": "tools-15",
+   "area": "o-tools",
+   "q": "Find files larger than 100 MB under /var",
+   "a": [
+    "find /var -size +100M",
+    "find /var -size 100M+",
+    "find /var -larger 100M",
+    "find /var -min 100M"
+   ],
+   "why": "A plus in front means more than, a minus less than."
+  },
+  {
+   "id": "tools-16",
+   "area": "o-tools",
+   "q": "Find every file that belongs to the user alice",
+   "a": [
+    "find / -user alice",
+    "find / -owner alice",
+    "find / -u alice",
+    "find / -name alice"
+   ],
+   "why": "-user takes a name or a number. -name would look for files called alice."
+  },
+  {
+   "id": "tools-17",
+   "area": "o-tools",
+   "q": "With a umask of 027, what mode does a new file get?",
+   "a": [
+    "640",
+    "750",
+    "027",
+    "660"
+   ],
+   "why": "Files start from 666. Taking away 027 leaves 640. A new directory would get 750."
+  },
+  {
+   "id": "software-1",
+   "area": "o-software",
+   "q": "Where do dnf repository definitions live?",
+   "a": [
+    "/etc/yum.repos.d/",
+    "/etc/dnf/repos/",
+    "/etc/repos.d/",
+    "/var/lib/dnf/"
+   ],
+   "why": "The directory kept its old yum name. Each .repo file there can hold several repositories."
+  },
+  {
+   "id": "software-2",
+   "area": "o-software",
+   "q": "Which package would give you /usr/sbin/semanage? It isn't installed yet.",
+   "a": [
+    "dnf provides /usr/sbin/semanage",
+    "rpm -qf /usr/sbin/semanage",
+    "dnf search /usr/sbin/semanage",
+    "dnf info /usr/sbin/semanage"
+   ],
+   "why": "rpm -qf only knows installed files. dnf provides asks the repositories."
+  },
+  {
+   "id": "software-3",
+   "area": "o-software",
+   "q": "Which installed package does the file /etc/ssh/sshd_config belong to?",
+   "a": [
+    "rpm -qf /etc/ssh/sshd_config",
+    "rpm -ql /etc/ssh/sshd_config",
+    "rpm -qi /etc/ssh/sshd_config",
+    "rpm -qa /etc/ssh/sshd_config"
+   ],
+   "why": "f is for file. -ql goes the other way: a package's list of files."
+  },
+  {
+   "id": "software-4",
+   "area": "o-software",
+   "q": "List the files an installed package put on the system",
+   "a": [
+    "rpm -ql package",
+    "rpm -qf package",
+    "rpm -qc package",
+    "rpm -qR package"
+   ],
+   "why": "-qc lists only its configuration files, -qR what it requires."
+  },
+  {
+   "id": "software-5",
+   "area": "o-software",
+   "q": "Take back an earlier dnf transaction",
+   "a": [
+    "dnf history undo ID",
+    "dnf undo ID",
+    "dnf revert ID",
+    "rpm --undo ID"
+   ],
+   "why": "dnf history shows the numbers. undo reverses one of them."
+  },
+  {
+   "id": "software-6",
+   "area": "o-software",
+   "q": "In a .repo file, which line switches off signature checking?",
+   "a": [
+    "gpgcheck=0",
+    "gpg=off",
+    "nogpgcheck=1",
+    "sigcheck=0"
+   ],
+   "why": "On the command line it's --nogpgcheck, but in the file the key is gpgcheck."
+  },
+  {
+   "id": "software-7",
+   "area": "o-software",
+   "q": "In a .repo file, which line keeps a repository defined but unused?",
+   "a": [
+    "enabled=0",
+    "disabled=1",
+    "active=no",
+    "skip=1"
+   ],
+   "why": "You can still use it once with dnf --enablerepo=NAME."
+  },
+  {
+   "id": "software-8",
+   "area": "o-software",
+   "q": "Add a Flatpak remote called apps",
+   "a": [
+    "flatpak remote-add apps URL",
+    "flatpak add-remote apps URL",
+    "flatpak repo-add apps URL",
+    "flatpak remote --add apps URL"
+   ],
+   "why": "The subcommands are remote-add, remote-delete and remotes."
+  },
+  {
+   "id": "software-9",
+   "area": "o-software",
+   "q": "Show what Flatpak has installed",
+   "a": [
+    "flatpak list",
+    "flatpak apps",
+    "flatpak ls",
+    "flatpak query"
+   ],
+   "why": "Add --app to leave out the runtimes."
+  },
+  {
+   "id": "scripts-1",
+   "area": "o-scripts",
+   "q": "In a script, test whether $p is a directory",
+   "a": [
+    "[ -d \"$p\" ]",
+    "[ -f \"$p\" ]",
+    "[ -e \"$p\" ]",
+    "[ -x \"$p\" ]"
+   ],
+   "why": "-f is a regular file, -e anything that exists, -x something executable."
+  },
+  {
+   "id": "scripts-2",
+   "area": "o-scripts",
+   "q": "What does $? hold?",
+   "a": [
+    "The exit status of the last command",
+    "The process ID of the shell",
+    "The number of arguments",
+    "All the arguments"
+   ],
+   "why": "0 means it worked. $$ is the shell's process ID, $# the argument count."
+  },
+  {
+   "id": "scripts-3",
+   "area": "o-scripts",
+   "q": "What does $# hold?",
+   "a": [
+    "The number of arguments",
+    "The exit status of the last command",
+    "The script's name",
+    "The last argument"
+   ],
+   "why": "$0 is the script's name, $? the last exit status."
+  },
+  {
+   "id": "scripts-4",
+   "area": "o-scripts",
+   "q": "Loop over a script's arguments, keeping ones with spaces whole",
+   "a": [
+    "for a in \"$@\"; do",
+    "for a in \"$*\"; do",
+    "for a in $#; do",
+    "for a in $0; do"
+   ],
+   "why": "\"$@\" gives each argument as its own word. \"$*\" glues them into one."
+  },
+  {
+   "id": "scripts-5",
+   "area": "o-scripts",
+   "q": "Put a command's output in a variable",
+   "a": [
+    "v=$(cmd)",
+    "v=cmd",
+    "v=${cmd}",
+    "v=[cmd]"
+   ],
+   "why": "$( ) runs the command. ${ } only reads a variable."
+  },
+  {
+   "id": "scripts-6",
+   "area": "o-scripts",
+   "q": "In [ ], test whether the number in $a is less than the one in $b",
+   "a": [
+    "[ \"$a\" -lt \"$b\" ]",
+    "[ \"$a\" < \"$b\" ]",
+    "[ \"$a\" -le \"$b\" ]",
+    "[ \"$a\" -ls \"$b\" ]"
+   ],
+   "why": "< inside [ ] is a redirection. -le would also be true when they're equal."
+  },
+  {
+   "id": "scripts-7",
+   "area": "o-scripts",
+   "q": "Which first line makes a script run with bash?",
+   "a": [
+    "#!/bin/bash",
+    "#/bin/bash",
+    "!#/bin/bash",
+    "#!bash"
+   ],
+   "why": "Hash, then bang, then the full path."
+  },
+  {
+   "id": "scripts-8",
+   "area": "o-scripts",
+   "q": "What does 'exit 3' do in a script?",
+   "a": [
+    "Ends the script with exit status 3",
+    "Waits 3 seconds, then ends",
+    "Leaves 3 nested loops",
+    "Ends the script after 3 more commands"
+   ],
+   "why": "The caller sees the 3 in $?."
+  },
+  {
+   "id": "scripts-9",
+   "area": "o-scripts",
+   "q": "Which test is true when the string in $s is empty?",
+   "a": [
+    "[ -z \"$s\" ]",
+    "[ -n \"$s\" ]",
+    "[ -e \"$s\" ]",
+    "[ -0 \"$s\" ]"
+   ],
+   "why": "-z is zero length, -n is not empty."
+  },
+  {
+   "id": "running-1",
+   "area": "o-running",
+   "q": "Make the system boot without a graphical desktop from now on",
+   "a": [
+    "systemctl set-default multi-user.target",
+    "systemctl isolate multi-user.target",
+    "systemctl enable multi-user.target",
+    "systemctl default multi-user.target"
+   ],
+   "why": "set-default is for the next boots. isolate switches right now, once."
+  },
+  {
+   "id": "running-2",
+   "area": "o-running",
+   "q": "Switch to another target right now, without changing the default",
+   "a": [
+    "systemctl isolate NAME.target",
+    "systemctl set-default NAME.target",
+    "systemctl start-default NAME.target",
+    "systemctl switch NAME.target"
+   ],
+   "why": "isolate stops what the new target doesn't want."
+  },
+  {
+   "id": "running-3",
+   "area": "o-running",
+   "q": "Start a service now and at every boot, in one command",
+   "a": [
+    "systemctl enable --now NAME",
+    "systemctl start --enable NAME",
+    "systemctl enable --start NAME",
+    "systemctl up NAME"
+   ],
+   "why": "enable is for boot, --now also starts it."
+  },
+  {
+   "id": "running-4",
+   "area": "o-running",
+   "q": "Make sure a unit can't be started at all, not even by hand",
+   "a": [
+    "systemctl mask NAME",
+    "systemctl disable NAME",
+    "systemctl stop NAME",
+    "systemctl kill NAME"
+   ],
+   "why": "A disabled unit can still be started. A masked one points to /dev/null."
+  },
+  {
+   "id": "running-5",
+   "area": "o-running",
+   "q": "Show the log of sshd since this boot",
+   "a": [
+    "journalctl -u sshd -b",
+    "journalctl -s sshd",
+    "systemctl log sshd",
+    "journalctl --service sshd"
+   ],
+   "why": "-u picks the unit, -b limits it to the current boot."
+  },
+  {
+   "id": "running-6",
+   "area": "o-running",
+   "q": "Watch new log lines as they arrive",
+   "a": [
+    "journalctl -f",
+    "journalctl -w",
+    "journalctl --live",
+    "journalctl -t"
+   ],
+   "why": "f is for follow, like tail -f."
+  },
+  {
+   "id": "running-7",
+   "area": "o-running",
+   "q": "Where is the journal kept when it survives restarts?",
+   "a": [
+    "/var/log/journal",
+    "/run/log/journal",
+    "/var/log/messages",
+    "/etc/systemd/journal"
+   ],
+   "why": "/run is memory and gone after a restart."
+  },
+  {
+   "id": "running-8",
+   "area": "o-running",
+   "q": "Show which tuning profile is in use",
+   "a": [
+    "tuned-adm active",
+    "tuned-adm status",
+    "tuned-adm show",
+    "tuned-adm current"
+   ],
+   "why": "tuned-adm list shows all of them, active only the one in use."
+  },
+  {
+   "id": "running-9",
+   "area": "o-running",
+   "q": "Ask tuned which profile it would pick for this machine",
+   "a": [
+    "tuned-adm recommend",
+    "tuned-adm suggest",
+    "tuned-adm best",
+    "tuned-adm auto"
+   ],
+   "why": "It looks at what kind of machine this is."
+  },
+  {
+   "id": "running-10",
+   "area": "o-running",
+   "q": "Change the priority of a process that's already running",
+   "a": [
+    "renice",
+    "nice",
+    "chrt -n",
+    "kill -n"
+   ],
+   "why": "nice starts something new with a priority. renice changes a running one."
+  },
+  {
+   "id": "running-11",
+   "area": "o-running",
+   "q": "Which signal does plain 'kill PID' send?",
+   "a": [
+    "SIGTERM (15)",
+    "SIGKILL (9)",
+    "SIGHUP (1)",
+    "SIGINT (2)"
+   ],
+   "why": "TERM asks the process to end. KILL can't be caught or ignored."
+  },
+  {
+   "id": "running-12",
+   "area": "o-running",
+   "q": "Show whether a service will start at boot",
+   "a": [
+    "systemctl is-enabled NAME",
+    "systemctl is-active NAME",
+    "systemctl is-boot NAME",
+    "systemctl status --boot NAME"
+   ],
+   "why": "is-active is about right now, is-enabled about boot."
+  },
+  {
+   "id": "storage-1",
+   "area": "o-storage",
+   "q": "In which order do you build LVM?",
+   "a": [
+    "pvcreate, vgcreate, lvcreate",
+    "vgcreate, pvcreate, lvcreate",
+    "lvcreate, vgcreate, pvcreate",
+    "pvcreate, lvcreate, vgcreate"
+   ],
+   "why": "Physical volumes go into a volume group, and logical volumes are cut from the group."
+  },
+  {
+   "id": "storage-2",
+   "area": "o-storage",
+   "q": "Grow a logical volume by 1 GiB and its file system with it",
+   "a": [
+    "lvextend -r -L +1G /dev/vg/lv",
+    "lvextend -L +1G /dev/vg/lv",
+    "vgextend -L +1G /dev/vg/lv",
+    "lvresize -f +1G /dev/vg/lv"
+   ],
+   "why": "Without -r only the volume grows and the file system stays small."
+  },
+  {
+   "id": "storage-3",
+   "area": "o-storage",
+   "q": "Grow a mounted XFS file system to fill its volume",
+   "a": [
+    "xfs_growfs /mountpoint",
+    "resize2fs /mountpoint",
+    "xfs_resize /mountpoint",
+    "growfs.xfs /mountpoint"
+   ],
+   "why": "resize2fs is for ext4. XFS grows while mounted, by mount point."
+  },
+  {
+   "id": "storage-4",
+   "area": "o-storage",
+   "q": "Can an XFS file system be made smaller?",
+   "a": [
+    "No, it can only grow",
+    "Yes, with xfs_growfs -s",
+    "Yes, but only unmounted",
+    "Yes, with lvreduce -r"
+   ],
+   "why": "Plan XFS sizes with that in mind."
+  },
+  {
+   "id": "storage-5",
+   "area": "o-storage",
+   "q": "Show the UUID of every file system",
+   "a": [
+    "blkid",
+    "df -h",
+    "uuidgen",
+    "fdisk -u"
+   ],
+   "why": "lsblk -f shows them too. uuidgen only makes up a new one."
+  },
+  {
+   "id": "storage-6",
+   "area": "o-storage",
+   "q": "Switch on every swap space listed in /etc/fstab",
+   "a": [
+    "swapon -a",
+    "swapon --fstab",
+    "mkswap -a",
+    "swap --all"
+   ],
+   "why": "mkswap prepares a device. swapon uses it."
+  },
+  {
+   "id": "storage-7",
+   "area": "o-storage",
+   "q": "In an fstab line for swap, what goes in the mount point field?",
+   "a": [
+    "none",
+    "/swap",
+    "/dev/swap",
+    "/proc/swap"
+   ],
+   "why": "Swap isn't mounted anywhere, so the field says none (or swap)."
+  },
+  {
+   "id": "storage-8",
+   "area": "o-storage",
+   "q": "After editing /etc/fstab, try it without restarting",
+   "a": [
+    "mount -a",
+    "mount --test",
+    "fstab --check",
+    "systemctl remount"
+   ],
+   "why": "A typo found by mount -a now is much cheaper than one found at boot."
+  },
+  {
+   "id": "storage-9",
+   "area": "o-storage",
+   "q": "Add another disk to an existing volume group",
+   "a": [
+    "vgextend vg /dev/sdc1",
+    "vgadd vg /dev/sdc1",
+    "pvextend vg /dev/sdc1",
+    "lvextend vg /dev/sdc1"
+   ],
+   "why": "Run pvcreate on it first, then vgextend."
+  },
+  {
+   "id": "storage-10",
+   "area": "o-storage",
+   "q": "Which partition table handles disks over 2 TB and many partitions?",
+   "a": [
+    "GPT",
+    "MBR",
+    "LVM",
+    "BSD"
+   ],
+   "why": "MBR stops at 2 TB and four primary partitions."
+  },
+  {
+   "id": "storage-11",
+   "area": "o-storage",
+   "q": "Why mount by UUID in fstab instead of /dev/sdb1?",
+   "a": [
+    "Device names can change between boots",
+    "UUIDs mount faster",
+    "Device names don't work with XFS",
+    "It's required for swap"
+   ],
+   "why": "Add a disk and sdb can become sdc. The UUID stays with the file system."
+  },
+  {
+   "id": "files-1",
+   "area": "o-files",
+   "q": "Make a VFAT file system on a partition",
+   "a": [
+    "mkfs.vfat /dev/sdb1",
+    "mkvfat /dev/sdb1",
+    "format.vfat /dev/sdb1",
+    "mkfs.dos32 /dev/sdb1"
+   ],
+   "why": "The mkfs.TYPE pattern covers xfs, ext4 and vfat."
+  },
+  {
+   "id": "files-2",
+   "area": "o-files",
+   "q": "Mount the NFS export /export from the server nas on /mnt",
+   "a": [
+    "mount -t nfs nas:/export /mnt",
+    "mount -t nfs //nas/export /mnt",
+    "mount nfs://nas/export /mnt",
+    "nfsmount nas /export /mnt"
+   ],
+   "why": "NFS is host:/path. The //host/share form is for Windows shares."
+  },
+  {
+   "id": "files-3",
+   "area": "o-files",
+   "q": "Which file is the starting point of the automounter's setup?",
+   "a": [
+    "/etc/auto.master",
+    "/etc/fstab.auto",
+    "/etc/automount.conf",
+    "/etc/nfsmount.conf"
+   ],
+   "why": "The master map points to the maps, and drop-ins go in /etc/auto.master.d."
+  },
+  {
+   "id": "files-4",
+   "area": "o-files",
+   "q": "Which fstab option makes a network file system wait for the network?",
+   "a": [
+    "_netdev",
+    "network",
+    "wait-online",
+    "nfsonly"
+   ],
+   "why": "Without it, boot can try to mount before the network is up."
+  },
+  {
+   "id": "files-5",
+   "area": "o-files",
+   "q": "Give the user alice read and write on a file, on top of the normal permissions",
+   "a": [
+    "setfacl -m u:alice:rw file",
+    "setfacl -x u:alice:rw file",
+    "setfacl -a alice:rw file",
+    "chacl alice rw file"
+   ],
+   "why": "-m modifies an entry, -x removes one."
+  },
+  {
+   "id": "files-6",
+   "area": "o-files",
+   "q": "Show a file's access control list",
+   "a": [
+    "getfacl file",
+    "lsacl file",
+    "ls --acl file",
+    "facl -l file"
+   ],
+   "why": "A plus after the mode in ls -l says there is one."
+  },
+  {
+   "id": "files-7",
+   "area": "o-files",
+   "q": "Give a file to the user alice and the group staff",
+   "a": [
+    "chown alice:staff file",
+    "chown alice.group=staff file",
+    "chgrp alice:staff file",
+    "chmod alice:staff file"
+   ],
+   "why": "user:group in one go. chgrp only changes the group."
+  },
+  {
+   "id": "files-8",
+   "area": "o-files",
+   "q": "Which command shows what's mounted, as a tree?",
+   "a": [
+    "findmnt",
+    "lsmnt",
+    "mount --tree",
+    "df --tree"
+   ],
+   "why": "findmnt also checks fstab for you with --verify."
+  },
+  {
+   "id": "deploy-1",
+   "area": "o-deploy",
+   "q": "What is the order of the five time fields in a crontab line?",
+   "a": [
+    "minute, hour, day of month, month, day of week",
+    "hour, minute, day of month, month, day of week",
+    "minute, hour, day of week, month, day of month",
+    "minute, hour, month, day of month, day of week"
+   ],
+   "why": "Smallest unit first, and the weekday last."
+  },
+  {
+   "id": "deploy-2",
+   "area": "o-deploy",
+   "q": "When does the cron line '30 2 * * 1' run?",
+   "a": [
+    "At 02:30 every Monday",
+    "At 02:30 on the 1st of every month",
+    "At 14:30 every Monday",
+    "Every 30 minutes on Mondays"
+   ],
+   "why": "Minute 30, hour 2, and 1 in the last field is Monday."
+  },
+  {
+   "id": "deploy-3",
+   "area": "o-deploy",
+   "q": "Edit the crontab of the user alice, as root",
+   "a": [
+    "crontab -e -u alice",
+    "crontab -u alice -l",
+    "cron -e alice",
+    "crontab --user=alice --write"
+   ],
+   "why": "-l would only list it. -e edits."
+  },
+  {
+   "id": "deploy-4",
+   "area": "o-deploy",
+   "q": "Run a command once, at 23:00 tonight",
+   "a": [
+    "at 23:00",
+    "cron 23:00",
+    "anacron 23:00",
+    "sleep 23:00"
+   ],
+   "why": "at is for one time, cron for repeats. atq shows what's waiting."
+  },
+  {
+   "id": "deploy-5",
+   "area": "o-deploy",
+   "q": "In a systemd timer, which key sets a clock time?",
+   "a": [
+    "OnCalendar=",
+    "OnBootSec=",
+    "Schedule=",
+    "Cron="
+   ],
+   "why": "OnBootSec counts from boot. OnCalendar takes dates and times."
+  },
+  {
+   "id": "deploy-6",
+   "area": "o-deploy",
+   "q": "Show all timers and when they run next",
+   "a": [
+    "systemctl list-timers",
+    "systemctl timers",
+    "timerctl list",
+    "systemctl status --timers"
+   ],
+   "why": "Add --all to see the inactive ones too."
+  },
+  {
+   "id": "deploy-7",
+   "area": "o-deploy",
+   "q": "You changed a unit file. What must run before systemd sees it?",
+   "a": [
+    "systemctl daemon-reload",
+    "systemctl reload-units",
+    "systemctl restart systemd",
+    "systemctl rescan"
+   ],
+   "why": "systemd keeps units in memory and rereads them only when told."
+  },
+  {
+   "id": "deploy-8",
+   "area": "o-deploy",
+   "q": "Which service keeps the clock right on RHEL?",
+   "a": [
+    "chronyd",
+    "ntpd",
+    "clockd",
+    "timed"
+   ],
+   "why": "chronyc sources shows what it's listening to."
+  },
+  {
+   "id": "deploy-9",
+   "area": "o-deploy",
+   "q": "Set the time zone",
+   "a": [
+    "timedatectl set-timezone America/New_York",
+    "timezone set America/New_York",
+    "date --zone America/New_York",
+    "tzctl America/New_York"
+   ],
+   "why": "timedatectl list-timezones shows the names."
+  },
+  {
+   "id": "deploy-10",
+   "area": "o-deploy",
+   "q": "Add a kernel option to every installed kernel",
+   "a": [
+    "grubby --update-kernel=ALL --args=\"quiet\"",
+    "grub2-set --all quiet",
+    "grubby --add-all quiet",
+    "kernel-args --all quiet"
+   ],
+   "why": "grubby edits the boot entries for you."
+  },
+  {
+   "id": "deploy-11",
+   "area": "o-deploy",
+   "q": "Where do unit files that you write yourself go?",
+   "a": [
+    "/etc/systemd/system",
+    "/usr/lib/systemd/system",
+    "/etc/systemd/units",
+    "/var/lib/systemd"
+   ],
+   "why": "/usr/lib belongs to packages. /etc is yours and wins."
+  },
+  {
+   "id": "net-1",
+   "area": "o-net",
+   "q": "Set the host name so that it survives a restart",
+   "a": [
+    "hostnamectl set-hostname NAME",
+    "hostname NAME",
+    "sysctl hostname=NAME",
+    "echo NAME > /proc/hostname"
+   ],
+   "why": "Plain hostname only lasts until the restart."
+  },
+  {
+   "id": "net-2",
+   "area": "o-net",
+   "q": "With nmcli, add a second address without replacing the first",
+   "a": [
+    "nmcli con mod NAME +ipv4.addresses 192.0.2.5/24",
+    "nmcli con mod NAME ipv4.addresses 192.0.2.5/24",
+    "nmcli con add-ip NAME 192.0.2.5/24",
+    "nmcli ip add NAME 192.0.2.5/24"
+   ],
+   "why": "The plus adds to the list. Without it you replace the list."
+  },
+  {
+   "id": "net-3",
+   "area": "o-net",
+   "q": "You changed a connection with 'nmcli con mod'. What makes it take effect?",
+   "a": [
+    "nmcli con up NAME",
+    "nmcli con save NAME",
+    "nmcli reload-all",
+    "nmcli con apply-now NAME"
+   ],
+   "why": "mod writes the profile. up applies it to the device."
+  },
+  {
+   "id": "net-4",
+   "area": "o-net",
+   "q": "Which ipv4.method value means a fixed address?",
+   "a": [
+    "manual",
+    "static",
+    "fixed",
+    "none"
+   ],
+   "why": "manual is a fixed address, auto is DHCP."
+  },
+  {
+   "id": "net-5",
+   "area": "o-net",
+   "q": "Show this machine's IP addresses",
+   "a": [
+    "ip addr",
+    "ip link",
+    "ip route",
+    "ip neigh"
+   ],
+   "why": "link is the hardware layer, route the routing table."
+  },
+  {
+   "id": "net-6",
+   "area": "o-net",
+   "q": "Show which TCP ports are being listened on, as numbers",
+   "a": [
+    "ss -tln",
+    "ss -ucp",
+    "ip ports",
+    "nmcli ports"
+   ],
+   "why": "t for TCP, l for listening, n for numbers."
+  },
+  {
+   "id": "net-7",
+   "area": "o-net",
+   "q": "Where does NetworkManager keep connection profiles on RHEL 10?",
+   "a": [
+    "/etc/NetworkManager/system-connections/",
+    "/etc/sysconfig/network-scripts/",
+    "/etc/network/interfaces",
+    "/etc/netplan/"
+   ],
+   "why": "The old ifcfg files in network-scripts are gone."
+  },
+  {
+   "id": "net-8",
+   "area": "o-net",
+   "q": "Which file maps names to addresses before DNS is asked?",
+   "a": [
+    "/etc/hosts",
+    "/etc/resolv.conf",
+    "/etc/hostname",
+    "/etc/nsswitch.hosts"
+   ],
+   "why": "resolv.conf names the DNS servers. hosts answers by itself."
+  },
+  {
+   "id": "net-9",
+   "area": "o-net",
+   "q": "Show the default gateway",
+   "a": [
+    "ip route",
+    "ip gateway",
+    "ip addr",
+    "nmcli gateway"
+   ],
+   "why": "Look for the line that starts with default."
+  },
+  {
+   "id": "users-1",
+   "area": "o-users",
+   "q": "Create a user with a user ID you choose",
+   "a": [
+    "useradd -u 2001 alice",
+    "useradd -g 2001 alice",
+    "useradd -i 2001 alice",
+    "useradd -n 2001 alice"
+   ],
+   "why": "-u is the user ID, -g the primary group."
+  },
+  {
+   "id": "users-2",
+   "area": "o-users",
+   "q": "Add alice to the group wheel and keep her other groups",
+   "a": [
+    "usermod -aG wheel alice",
+    "usermod -G wheel alice",
+    "usermod -g wheel alice",
+    "groupmod -a alice wheel"
+   ],
+   "why": "Without -a, -G replaces all her extra groups."
+  },
+  {
+   "id": "users-3",
+   "area": "o-users",
+   "q": "Make alice's password expire after 90 days",
+   "a": [
+    "chage -M 90 alice",
+    "chage -m 90 alice",
+    "chage -W 90 alice",
+    "chage -E 90 alice"
+   ],
+   "why": "Capital M is the maximum age, small m the minimum, W the warning."
+  },
+  {
+   "id": "users-4",
+   "area": "o-users",
+   "q": "Make alice choose a new password at her next login",
+   "a": [
+    "chage -d 0 alice",
+    "chage -E 0 alice",
+    "passwd -l alice",
+    "usermod -L alice"
+   ],
+   "why": "Setting the last change to day 0 makes the password count as expired."
+  },
+  {
+   "id": "users-5",
+   "area": "o-users",
+   "q": "Which file sets password aging for users created from now on?",
+   "a": [
+    "/etc/login.defs",
+    "/etc/default/useradd",
+    "/etc/shadow",
+    "/etc/security/pwquality.conf"
+   ],
+   "why": "PASS_MAX_DAYS and its neighbours live there."
+  },
+  {
+   "id": "users-6",
+   "area": "o-users",
+   "q": "Lock alice's account without deleting it",
+   "a": [
+    "usermod -L alice",
+    "userdel alice",
+    "passwd -d alice",
+    "chage -l alice"
+   ],
+   "why": "passwd -d would remove the password instead, which is the opposite."
+  },
+  {
+   "id": "users-7",
+   "area": "o-users",
+   "q": "Which command edits sudo's rules and checks them before saving?",
+   "a": [
+    "visudo",
+    "sudoedit",
+    "nano /etc/sudoers",
+    "sudo --edit-rules"
+   ],
+   "why": "A broken sudoers file can lock you out. visudo refuses to save one."
+  },
+  {
+   "id": "users-8",
+   "area": "o-users",
+   "q": "In sudoers, which tag lets a command run without asking for a password?",
+   "a": [
+    "NOPASSWD:",
+    "NOAUTH:",
+    "SKIPPASS:",
+    "TRUST:"
+   ],
+   "why": "It goes right before the command list."
+  },
+  {
+   "id": "users-9",
+   "area": "o-users",
+   "q": "Which shell do you give an account that should never log in?",
+   "a": [
+    "/sbin/nologin",
+    "/bin/none",
+    "/dev/null",
+    "/bin/sh -n"
+   ],
+   "why": "It prints a short message and ends."
+  },
+  {
+   "id": "users-10",
+   "area": "o-users",
+   "q": "Where are password hashes kept?",
+   "a": [
+    "/etc/shadow",
+    "/etc/passwd",
+    "/etc/security/passwd",
+    "/etc/gshadow"
+   ],
+   "why": "passwd is readable by everyone. shadow isn't."
+  },
+  {
+   "id": "users-11",
+   "area": "o-users",
+   "q": "Show the password aging settings of alice",
+   "a": [
+    "chage -l alice",
+    "chage -s alice",
+    "passwd --age alice",
+    "id -a alice"
+   ],
+   "why": "l for list."
+  },
+  {
+   "id": "security-1",
+   "area": "o-security",
+   "q": "Show whether SELinux is enforcing right now",
+   "a": [
+    "getenforce",
+    "getsebool",
+    "selinux --mode",
+    "semode"
+   ],
+   "why": "sestatus tells you more, getenforce just the one word."
+  },
+  {
+   "id": "security-2",
+   "area": "o-security",
+   "q": "Which file sets the SELinux mode for the next boot?",
+   "a": [
+    "/etc/selinux/config",
+    "/etc/sysconfig/selinux.conf",
+    "/etc/selinux/mode",
+    "/boot/selinux"
+   ],
+   "why": "setenforce only lasts until the restart."
+  },
+  {
+   "id": "security-3",
+   "area": "o-security",
+   "q": "What does 'setenforce 0' do?",
+   "a": [
+    "Permissive mode until the next restart",
+    "Switches SELinux off for good",
+    "Permissive mode for good",
+    "Relabels the file system"
+   ],
+   "why": "Permissive logs what it would have blocked. The file decides the next boot."
+  },
+  {
+   "id": "security-4",
+   "area": "o-security",
+   "q": "Turn an SELinux boolean on so it survives a restart",
+   "a": [
+    "setsebool -P NAME on",
+    "setsebool NAME on",
+    "semanage boolean --keep NAME",
+    "getsebool -P NAME on"
+   ],
+   "why": "Without -P it's back to the old value after a restart."
+  },
+  {
+   "id": "security-5",
+   "area": "o-security",
+   "q": "Let web servers use TCP port 8123 under SELinux",
+   "a": [
+    "semanage port -a -t http_port_t -p tcp 8123",
+    "semanage port -m http 8123",
+    "setsebool -P http_port 8123",
+    "chcon -t http_port_t 8123"
+   ],
+   "why": "Ports have types too. -a adds one to the type."
+  },
+  {
+   "id": "security-6",
+   "area": "o-security",
+   "q": "You added a file-context rule with semanage fcontext. What applies it to the files?",
+   "a": [
+    "restorecon -Rv /path",
+    "chcon --policy /path",
+    "semanage apply /path",
+    "setenforce 1"
+   ],
+   "why": "semanage records the rule. restorecon puts labels on from the rules."
+  },
+  {
+   "id": "security-7",
+   "area": "o-security",
+   "q": "Why is chcon alone not enough for a lasting label?",
+   "a": [
+    "A relabel puts the policy's label back",
+    "chcon only works in permissive mode",
+    "chcon can't change directories",
+    "chcon labels are lost on every restart"
+   ],
+   "why": "chcon changes the file, not the rule. restorecon or a relabel undoes it."
+  },
+  {
+   "id": "security-8",
+   "area": "o-security",
+   "q": "Show the SELinux labels of files",
+   "a": [
+    "ls -Z",
+    "ls -S",
+    "ls --label",
+    "stat -s"
+   ],
+   "why": "Z is the SELinux letter for ls, ps and id alike."
+  },
+  {
+   "id": "security-9",
+   "area": "o-security",
+   "q": "Look for recent SELinux denials",
+   "a": [
+    "ausearch -m AVC -ts recent",
+    "journalctl --selinux",
+    "sestatus -d",
+    "getenforce -l"
+   ],
+   "why": "Denials are AVC messages in the audit log."
+  },
+  {
+   "id": "security-10",
+   "area": "o-security",
+   "q": "Open TCP port 8080 in the firewall so it stays open",
+   "a": [
+    "firewall-cmd --permanent --add-port=8080/tcp",
+    "firewall-cmd --add-port=8080",
+    "firewall-cmd --open 8080/tcp --keep",
+    "firewall-cmd --port=8080/tcp --save"
+   ],
+   "why": "Then firewall-cmd --reload to use it now as well."
+  },
+  {
+   "id": "security-11",
+   "area": "o-security",
+   "q": "You ran firewall-cmd with --permanent only. Is the port open right now?",
+   "a": [
+    "No, not until a reload",
+    "Yes, at once",
+    "Only for local connections",
+    "Only after a restart of the PC"
+   ],
+   "why": "--permanent writes the saved rules. --reload loads them."
+  },
+  {
+   "id": "security-12",
+   "area": "o-security",
+   "q": "Show everything the default firewall zone allows",
+   "a": [
+    "firewall-cmd --list-all",
+    "firewall-cmd --show",
+    "firewall-cmd --status",
+    "firewall-cmd --dump"
+   ],
+   "why": "Services, ports and more, for the default zone."
+  },
+  {
+   "id": "security-13",
+   "area": "o-security",
+   "q": "Put your SSH public key on a server so you can log in without a password",
+   "a": [
+    "ssh-copy-id user@host",
+    "ssh-keygen user@host",
+    "scp-key user@host",
+    "ssh --send-key user@host"
+   ],
+   "why": "ssh-keygen makes the key pair. ssh-copy-id installs the public half."
+  },
+  {
+   "id": "security-14",
+   "area": "o-security",
+   "q": "On the server, which file lists the keys allowed to log in as you?",
+   "a": [
+    "~/.ssh/authorized_keys",
+    "~/.ssh/known_hosts",
+    "~/.ssh/id_ed25519.pub",
+    "/etc/ssh/allowed_keys"
+   ],
+   "why": "known_hosts is the other direction: servers your client has met."
+  }
+ ]
+}

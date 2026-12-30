@@ -8,7 +8,12 @@ use crate::trail::{Kind, Route, Step, Trail};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 
-pub const SAVE_VERSION: u32 = 1;
+pub const SAVE_VERSION: u32 = 2;
+/// XP a day from flash rounds. Past it they still train you, and still count for quests.
+pub const FLASH_CAP: u32 = 200;
+pub const QUEST_XP: u32 = 30;
+/// Where you're headed: its id, its short name, and the exam whose date sets the pace
+pub const SUMMITS: [(&str, &str, &str); 3] = [("ex200", "RHCSA", "ex200"), ("rhce-el", "RHCE", "ex342"), ("rhca-el", "RHCA", "")];
 /// Minutes of study a day that earn XP. More is logged, but resting pays better.
 pub const STUDY_CAP: i64 = 180;
 pub const MAX_REST: u32 = 2;
@@ -36,6 +41,10 @@ pub enum What {
     Study,
     Week,
     Tried,
+    Flash,
+    Quest,
+    Cache,
+    Own,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -102,6 +111,45 @@ pub struct Save {
     pub vm: String,
     pub look: String,
     pub deals: u64,
+    pub summit: String,
+    pub flash_best: u32,
+    /// How often each flash card went wrong lately; those come back sooner
+    pub flash_miss: BTreeMap<String, u32>,
+    pub own: Vec<Own>,
+    pub own_next: u64,
+    pub coach: CoachSet,
+}
+
+/// A step of your own
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Own {
+    pub id: u64,
+    pub title: String,
+    pub xp: u32,
+    pub done: Option<Day>,
+}
+
+/// The local model, if you use one. Off until you switch it on.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct CoachSet {
+    pub on: bool,
+    /// A model server that's already running on this PC
+    pub url: String,
+    /// Or a GGUF file for Climb to start itself
+    pub gguf: String,
+}
+
+impl Default for CoachSet {
+    fn default() -> CoachSet {
+        CoachSet { on: false, url: "http://127.0.0.1:8080".into(), gguf: String::new() }
+    }
+}
+
+pub struct Quest {
+    pub id: &'static str,
+    pub text: &'static str,
+    pub done: bool,
 }
 
 impl Default for Save {
@@ -119,6 +167,12 @@ impl Default for Save {
             vm: String::new(),
             look: "modern".into(),
             deals: 0,
+            summit: "ex200".into(),
+            flash_best: 0,
+            flash_miss: BTreeMap::new(),
+            own: vec![],
+            own_next: 1,
+            coach: CoachSet::default(),
         }
     }
 }
@@ -146,7 +200,7 @@ pub struct Badge {
     test: fn(&Game, &Streak) -> bool,
 }
 
-pub const BADGES: [Badge; 16] = [
+pub const BADGES: [Badge; 19] = [
     Badge { id: "boots", name: "Boots On", how: "Finish your first step", test: |g, _| !g.save.done.is_empty() },
     Badge { id: "rope", name: "First Rope", how: "Pass a checked drill", test: |g, _| g.drills_passed() >= 1 },
     Badge { id: "ten", name: "Ten Knots", how: "Pass 10 different drills", test: |g, _| g.drills_passed() >= 10 },
@@ -186,8 +240,11 @@ pub const BADGES: [Badge; 16] = [
         id: "other",
         name: "Other Peaks",
         how: "Get certified somewhere else too",
-        test: |g, _| g.trail.camps.iter().filter(|c| c.route == Route::Bonus).flat_map(|c| &c.steps).any(|s| g.done(&s.id)),
+        test: |g, _| g.trail.camps.iter().filter(|c| c.id == "other").flat_map(|c| &c.steps).any(|s| g.done(&s.id)),
     },
+    Badge { id: "quick", name: "Quick Hands", how: "Get 12 right in one flash round", test: |g, _| g.flashes().any(|f| f.0 >= 12) },
+    Badge { id: "roll", name: "On a Roll", how: "A combo of 10 in a flash round", test: |g, _| g.flashes().any(|f| f.2 >= 10) },
+    Badge { id: "cache", name: "First Cache", how: "Finish all three daily quests", test: |g, _| g.save.log.iter().any(|e| e.what == What::Cache) },
 ];
 
 pub struct Game {
@@ -215,6 +272,12 @@ pub fn hours(mins: i64) -> String {
 impl Game {
     pub fn new(save: Save) -> Game {
         Game { trail: Trail::load(), drills: Drills::load(), save }
+    }
+    /// With the add-on packs in `dir`, and what was wrong with any of them
+    pub fn open(save: Save, dir: &std::path::Path) -> (Game, Vec<String>) {
+        let mut g = Game::new(save);
+        let trouble = g.trail.add_packs(dir);
+        (g, trouble)
     }
 
     // ---- looking
@@ -353,7 +416,135 @@ impl Game {
         v
     }
 
+    /// Flash rounds played: right answers, questions asked, best combo, and the day
+    pub fn flashes(&self) -> impl Iterator<Item = (u32, u32, u32, Day)> + '_ {
+        self.save.log.iter().filter(|e| e.what == What::Flash).map(|e| {
+            let mut p = e.id.split('/').map(|x| x.parse().unwrap_or(0));
+            (p.next().unwrap_or(0), p.next().unwrap_or(0), p.next().unwrap_or(0), e.day)
+        })
+    }
+    /// Three small things for today, the same all day
+    pub fn quests(&self, today: Day) -> Vec<Quest> {
+        let on = |w: What| self.save.log.iter().any(|e| e.day == today && e.what == w);
+        let rounds: Vec<_> = self.flashes().filter(|f| f.3 == today).collect();
+        let mins: i64 = self.save.log.iter().filter(|e| e.day == today).map(|e| e.mins).sum();
+        let mut pool = vec![
+            Quest { id: "flash8", text: "Get 8 right in one flash round", done: rounds.iter().any(|f| f.0 >= 8) },
+            Quest { id: "combo5", text: "Hit a combo of 5 in a flash round", done: rounds.iter().any(|f| f.2 >= 5) },
+            Quest { id: "study25", text: "Log 25 minutes of study", done: mins >= 25 },
+            Quest { id: "flash2", text: "Play two flash rounds", done: rounds.len() >= 2 },
+            Quest { id: "step", text: "Finish a step, or a step of your own", done: on(What::Step) || on(What::Own) },
+        ];
+        if !self.save.vm.is_empty() {
+            pool.push(Quest { id: "drill", text: "Pass a checked drill", done: on(What::Drill) });
+        }
+        // What was already paid today stays, even if the pool changed since.
+        let paid: Vec<&str> = self.save.log.iter().filter(|e| e.day == today && e.what == What::Quest).map(|e| e.id.as_str()).collect();
+        let mut got: Vec<Quest> = vec![];
+        let mut i = 0;
+        while i < pool.len() {
+            if paid.contains(&pool[i].id) {
+                got.push(pool.remove(i))
+            } else {
+                i += 1
+            }
+        }
+        let mut dice = Dice((today as u64).wrapping_mul(7919));
+        while got.len() < 3 && !pool.is_empty() {
+            got.push(pool.swap_remove(dice.roll(pool.len())));
+        }
+        got.truncate(3);
+        got
+    }
+    pub fn cache_found(&self, today: Day) -> Option<u32> {
+        self.save.log.iter().find(|e| e.what == What::Cache && e.day == today).map(|e| e.xp)
+    }
+    pub fn summit(&self) -> (&'static str, &'static str, &'static str) {
+        SUMMITS.iter().copied().find(|s| s.0 == self.save.summit).unwrap_or(SUMMITS[0])
+    }
+    /// Steps still open on the way to your summit
+    pub fn summit_left(&self) -> usize {
+        let camps: &[&str] = match self.summit().0 {
+            "ex200" => &["base", "rhcsa"],
+            "rhce-el" => &["base", "rhcsa", "wall"],
+            _ => &["base", "rhcsa", "wall", "heights"],
+        };
+        if self.done(self.summit().0) {
+            return 0;
+        }
+        camps.iter().filter(|c| self.reached(c) < 1.0).map(|c| self.camp(c).1 - self.camp(c).0).sum()
+    }
+    /// With a date on the summit's exam: the day, and how many days each open step may take
+    pub fn pace(&self, today: Day) -> Option<(Day, i64)> {
+        let day = self.save.due.get(self.summit().2)?.day;
+        let left = self.summit_left() as i64;
+        (day >= today && left > 0).then(|| (day, ((day - today) / left).max(1)))
+    }
+    /// The skills where flash questions go wrong most
+    pub fn weak(&self, bank: &crate::flash::Bank) -> Vec<String> {
+        let mut by: BTreeMap<&str, u32> = BTreeMap::new();
+        for c in bank.cards.iter() {
+            if let Some(n) = self.save.flash_miss.get(&c.id) {
+                *by.entry(c.area.as_str()).or_default() += n;
+            }
+        }
+        let mut v: Vec<_> = by.into_iter().collect();
+        v.sort_by_key(|a| std::cmp::Reverse(a.1));
+        v.iter().take(3).filter_map(|a| self.trail.step(a.0).map(|s| s.title.clone())).collect()
+    }
+
     // ---- doing
+
+    /// A finished flash round. `points` is what it scored; the XP stops at the day's cap.
+    #[allow(clippy::too_many_arguments)]
+    pub fn flash_done(&mut self, right: u32, asked: u32, combo: u32, points: u32, wrong: &[String], fixed: &[String], today: Day) -> Vec<News> {
+        for id in wrong {
+            *self.save.flash_miss.entry(id.clone()).or_default() += 1;
+        }
+        for id in fixed {
+            if let Some(n) = self.save.flash_miss.get_mut(id) {
+                *n -= 1;
+                if *n == 0 {
+                    self.save.flash_miss.remove(id);
+                }
+            }
+        }
+        if asked == 0 {
+            return vec![];
+        }
+        let had: u32 = self.save.log.iter().filter(|e| e.day == today && e.what == What::Flash).map(|e| e.xp).sum();
+        let xp = points.min(FLASH_CAP.saturating_sub(had));
+        self.note(today, What::Flash, &format!("{right}/{asked}/{combo}"), format!("Flash round: {right} of {asked}"), xp, 1);
+        let record = points > self.save.flash_best && self.save.flash_best > 0;
+        self.save.flash_best = self.save.flash_best.max(points);
+        let mut n = self.settle(today, xp);
+        if record {
+            n.insert(0, News { title: "New flash record!".into(), text: format!("{points} points, {right} right, best combo {combo}."), big: true });
+        }
+        n
+    }
+
+    pub fn own_add(&mut self, title: &str, xp: u32) {
+        let title: String = title.trim().chars().take(120).collect();
+        if !title.is_empty() {
+            self.save.own.push(Own { id: self.save.own_next, title, xp: xp.clamp(10, 500), done: None });
+            self.save.own_next += 1;
+        }
+    }
+    pub fn own_done(&mut self, id: u64, today: Day) -> Vec<News> {
+        let Some(o) = self.save.own.iter_mut().find(|o| o.id == id && o.done.is_none()) else { return vec![] };
+        o.done = Some(today);
+        let (title, xp) = (o.title.clone(), o.xp);
+        self.note(today, What::Own, &id.to_string(), title.clone(), xp, 0);
+        let mut n = self.settle(today, xp);
+        n.insert(0, News { title: format!("+{xp} XP: {title}"), text: String::new(), big: false });
+        n
+    }
+    /// Removes it, with its XP if it was done.
+    pub fn own_drop(&mut self, id: u64) {
+        self.save.own.retain(|o| o.id != id);
+        self.save.log.retain(|e| !(e.what == What::Own && e.id == id.to_string()));
+    }
 
     fn note(&mut self, day: Day, what: What, id: &str, text: String, xp: u32, mins: i64) {
         self.save.log.push(Entry { day, what, id: id.into(), text, xp, mins });
@@ -490,7 +681,7 @@ impl Game {
     /// Everything that follows by itself from what just happened.
     /// `gained` is the XP that was just added, to notice a new rank.
     pub fn settle(&mut self, today: Day, gained: u32) -> Vec<News> {
-        let before = RANKS.iter().rposition(|r| self.xp() - gained >= r.0).unwrap_or(0);
+        let before = RANKS.iter().rposition(|r| self.xp().saturating_sub(gained) >= r.0).unwrap_or(0);
         let mut news = vec![];
         for t in self.trail.titles.clone() {
             if !self.done(&t.id) && self.title_earned(&t.id) {
@@ -510,6 +701,23 @@ impl Game {
             let xp = 100 + 25 * s.min(8);
             self.note(today, What::Week, &key, "Weekly goal reached".into(), xp, 0);
             news.push(News { title: format!("Weekly goal reached. +{xp} XP, streak {s}"), text: String::new(), big: false });
+        }
+        let quests = self.quests(today);
+        for q in quests.iter().filter(|q| q.done) {
+            if !self.save.log.iter().any(|e| e.day == today && e.what == What::Quest && e.id == q.id) {
+                self.note(today, What::Quest, q.id, format!("Quest: {}", q.text), QUEST_XP, 0);
+                news.push(News { title: format!("Quest done. +{QUEST_XP} XP"), text: String::new(), big: false });
+            }
+        }
+        if quests.len() == 3 && quests.iter().all(|q| q.done) && self.cache_found(today).is_none() {
+            // How much is in it changes from day to day, and is only known once it's open.
+            let xp = 50 + Dice((today as u64).wrapping_mul(31).wrapping_add(7)).roll(151) as u32;
+            self.note(today, What::Cache, &today.to_string(), "Summit cache".into(), xp, 0);
+            news.push(News {
+                title: "Summit cache found!".into(),
+                text: format!("All three of today's quests are done.\n\nInside: +{xp} XP"),
+                big: true,
+            });
         }
         let s = self.streak(today);
         for b in &BADGES {

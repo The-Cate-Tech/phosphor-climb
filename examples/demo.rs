@@ -27,5 +27,9 @@ fn main() {
     g.save.due.insert("ex200".into(), Due { day: today + 74, in_date: true });
     g.save.due.insert("book-done".into(), Due { day: today + 40, in_date: false });
     g.save.vm = "practice".into();
+    g.own_add("Rebuild the NAS share with the right SELinux labels", 250);
+    g.own_add("Teach a friend ten commands", 100);
+    g.flash_done(11, 13, 7, 240, &["security-5".into(), "storage-2".into()], &[], today - 1);
+    g.flash_done(9, 11, 5, 170, &["security-6".into()], &[], today);
     println!("{}", serde_json::to_string_pretty(&g.save).unwrap());
 }

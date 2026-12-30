@@ -1,98 +1,817 @@
 {
-  "checked": "2026-12-30",
-  "camps": [
-    {"id": "base", "name": "Base Camp", "route": "main", "about": "Never opened a terminal? Start here.", "steps": [
-      {"id": "rh024", "title": "Watch Red Hat's free RHEL overview (RH024)", "why": "Free videos from Red Hat. A quick look at everything the RHCSA goes deep on later.", "xp": 100, "kind": "course", "url": "https://www.redhat.com/en/services/training/rh024-red-hat-linux-technical-overview"},
-      {"id": "lfs101-start", "title": "Enroll in LFS101, Introduction to Linux", "why": "Free, from the Linux Foundation. Access is time-limited, so enroll the week you really start, and put the end date on the calendar.", "xp": 50, "kind": "course", "url": "https://training.linuxfoundation.org/training/introduction-to-linux/"},
-      {"id": "lfs101-half", "title": "Get halfway through LFS101", "why": "Do the labs by hand. Typing them is what makes them stick.", "xp": 200, "kind": "course"},
-      {"id": "lfs101-done", "title": "Finish LFS101", "why": "A finished course you can put on a resume.", "xp": 500, "kind": "course"},
-      {"id": "vm", "title": "Build a practice VM with Rocky 10", "why": "The drills ask you to change disks, users and boot settings. Do that on a VM you can throw away, never on the PC you live on. Give it 2 GB of memory, a 20 GB disk and one empty 5 GB disk.", "xp": 150, "kind": "do", "url": "https://rockylinux.org/download"},
-      {"id": "snapshot", "title": "Take a snapshot of the clean VM", "why": "Roll back to it before every boss fight, so old work doesn't count for you or against you.", "xp": 50, "kind": "do"}
-    ]},
-    {"id": "rhcsa", "name": "RHCSA Ridge", "route": "main", "about": "Red Hat's first big exam, EX200. Hands-on, on RHEL 10.", "steps": [
-      {"id": "book", "title": "Pick one RHCSA 10 book or course", "why": "One, not three. RH124 and RH134 are Red Hat's own classes, and RH199 is both of them at speed. A current book costs far less.", "xp": 50, "kind": "do", "url": "https://www.redhat.com/en/services/training/red-hat-enterprise-linux"},
-      {"id": "o-tools", "title": "Essential tools", "why": "Shell, redirection, grep, SSH, archives, links, permissions, and finding answers in man pages.", "xp": 100, "kind": "skill", "drills": ["grep", "archive", "links"]},
-      {"id": "o-software", "title": "Manage software", "why": "RPM and Flatpak: repositories, installing and removing.", "xp": 100, "kind": "skill", "drills": ["repo", "flatpak"]},
-      {"id": "o-scripts", "title": "Simple shell scripts", "why": "Conditions, loops, arguments, and using a command's output.", "xp": 100, "kind": "skill", "drills": ["script"]},
-      {"id": "o-running", "title": "Operate running systems", "why": "Boot targets, getting in when you've lost the password, processes, tuning profiles, journals.", "xp": 100, "kind": "skill", "drills": ["journal", "tuned", "target"]},
-      {"id": "o-storage", "title": "Configure local storage", "why": "GPT partitions, LVM and swap, without losing what's already there.", "xp": 100, "kind": "skill", "drills": ["lvm", "swap"]},
-      {"id": "o-files", "title": "Create and configure file systems", "why": "VFAT, ext4, XFS, NFS, autofs, growing a volume, fixing permissions.", "xp": 100, "kind": "skill", "drills": ["shared", "lvm"]},
-      {"id": "o-deploy", "title": "Deploy, configure and maintain", "why": "at, cron and systemd timers, services at boot, time, the bootloader.", "xp": 100, "kind": "skill", "drills": ["cron", "timer", "grub"]},
-      {"id": "o-net", "title": "Basic networking", "why": "IPv4 and IPv6 addresses, names, and what the firewall lets in.", "xp": 100, "kind": "skill", "drills": ["hostname", "address", "firewall"]},
-      {"id": "o-users", "title": "Users and groups", "why": "Accounts, password aging, group membership and sudo.", "xp": 100, "kind": "skill", "drills": ["users", "aging", "sudo"]},
-      {"id": "o-security", "title": "Manage security", "why": "Firewall, default permissions, SSH keys and SELinux. SELinux is where people lose points.", "xp": 100, "kind": "skill", "drills": ["seport", "sebool", "secontext"]},
-      {"id": "book-done", "title": "Finish the book or course", "why": "Every lab, not only every page.", "xp": 500, "kind": "course"},
-      {"id": "ex200-book", "title": "Book the EX200 exam", "why": "A date on the calendar beats another month of getting ready. Beat the RHCSA boss first.", "xp": 200, "kind": "do", "url": "https://www.redhat.com/en/services/training/ex200-red-hat-certified-system-administrator-rhcsa-exam"},
-      {"id": "ex200", "title": "Pass EX200: RHCSA", "why": "Red Hat Certified System Administrator. Counts for both the Enterprise Linux and the Ansible route.", "xp": 2500, "kind": "exam", "level": 2, "url": "https://www.redhat.com/en/services/training/ex200-red-hat-certified-system-administrator-rhcsa-exam"}
-    ]},
-    {"id": "wall", "name": "Engineer Wall", "route": "main", "about": "EX342 on top of RHCSA makes you an RHCE in Enterprise Linux.", "steps": [
-      {"id": "rh342", "title": "Study diagnostics and troubleshooting (RH342)", "why": "Finding out why it's broken: boot, storage, network, applications, SELinux.", "xp": 500, "kind": "course", "url": "https://www.redhat.com/en/resources/enterprise-linux-skills-path"},
-      {"id": "break-fix", "title": "Break your VM ten ways and fix each", "why": "The only real practice for this exam. Write down what you broke and how you found it.", "xp": 400, "kind": "do"},
-      {"id": "ex342", "title": "Pass EX342: Advanced System Administrator in Enterprise Linux", "why": "With RHCSA, Red Hat awards the RHCE title by itself. There's no separate RHCE exam on this route.", "xp": 3500, "kind": "exam", "level": 3}
-    ]},
-    {"id": "heights", "name": "The Seven Heights", "route": "main", "about": "Specialist exams. Any three, plus the RHCE, make a Red Hat Certified Architect.", "steps": [
-      {"id": "ex415", "title": "Pass EX415: Security, Linux", "why": "Hardening and auditing.", "xp": 2500, "kind": "exam", "level": 4},
-      {"id": "ex362", "title": "Pass EX362: Identity Management", "why": "One login for a whole network.", "xp": 2500, "kind": "exam", "level": 4},
-      {"id": "ex358", "title": "Pass EX358: Services Management and Automation", "why": "The network services a company runs on.", "xp": 2500, "kind": "exam", "level": 4},
-      {"id": "ex436", "title": "Pass EX436: High Availability Clustering", "why": "Services that stay up when a machine doesn't.", "xp": 2500, "kind": "exam", "level": 4},
-      {"id": "ex442", "title": "Pass EX442: Performance Tuning", "why": "Measuring first, then making it faster.", "xp": 2500, "kind": "exam", "level": 4},
-      {"id": "ex403", "title": "Pass EX403: Deployment and Systems Management", "why": "Looking after many machines at once.", "xp": 2500, "kind": "exam", "level": 4},
-      {"id": "ex210", "title": "Pass EX210: Cloud Infrastructure", "why": "Running your own cloud.", "xp": 2500, "kind": "exam", "level": 4}
-    ]},
-    {"id": "ansible", "name": "Ansible", "route": "side", "about": "Starts from the same RHCSA. Automating what you do by hand.", "steps": [
-      {"id": "ex294", "title": "Pass EX294: Advanced System Administrator in Ansible", "why": "With RHCSA, this is the RHCE in Ansible.", "xp": 3500, "kind": "exam", "level": 3},
-      {"id": "ex374", "title": "Pass EX374: Developing Automation", "why": "Specialist.", "xp": 2500, "kind": "exam", "level": 4},
-      {"id": "ex467", "title": "Pass EX467: Managing Automation", "why": "Specialist.", "xp": 2500, "kind": "exam", "level": 4},
-      {"id": "ex457", "title": "Pass EX457: Network Automation", "why": "Specialist.", "xp": 2500, "kind": "exam", "level": 4},
-      {"id": "ex417", "title": "Pass EX417: Windows Automation with Ansible", "why": "Specialist.", "xp": 2500, "kind": "exam", "level": 4}
-    ]},
-    {"id": "openshift", "name": "OpenShift", "route": "side", "about": "Containers at company scale. Has its own optional beginner exams.", "steps": [
-      {"id": "ex180", "title": "Pass EX180: Technologist in OpenShift", "why": "Optional entry level. Doesn't count toward RHCE or RHCA.", "xp": 800, "kind": "exam", "level": 1},
-      {"id": "ex156", "title": "Pass EX156: Technologist in OpenShift Virtualization", "why": "Optional entry level. Doesn't count toward RHCE or RHCA.", "xp": 800, "kind": "exam", "level": 1},
-      {"id": "ex280", "title": "Pass EX280: System Administrator in OpenShift", "why": "The base of this route.", "xp": 2500, "kind": "exam", "level": 2},
-      {"id": "ex380", "title": "Pass EX380: Advanced System Administrator in OpenShift", "why": "With EX280, this is the RHCE in OpenShift.", "xp": 3500, "kind": "exam", "level": 3},
-      {"id": "ex282", "title": "Pass EX282: Networking", "why": "Specialist.", "xp": 2500, "kind": "exam", "level": 4},
-      {"id": "ex316", "title": "Pass EX316: Virtualization", "why": "Specialist.", "xp": 2500, "kind": "exam", "level": 4},
-      {"id": "ex336", "title": "Pass EX336: Automating Virtual Machine Management", "why": "Specialist.", "xp": 2500, "kind": "exam", "level": 4},
-      {"id": "ex370", "title": "Pass EX370: Data Foundation", "why": "Specialist.", "xp": 2500, "kind": "exam", "level": 4},
-      {"id": "ex430", "title": "Pass EX430: Advanced Cluster Security", "why": "Specialist.", "xp": 2500, "kind": "exam", "level": 4},
-      {"id": "ex432", "title": "Pass EX432: Advanced Cluster Management", "why": "Specialist.", "xp": 2500, "kind": "exam", "level": 4}
-    ]},
-    {"id": "native", "name": "Cloud-native applications", "route": "side", "about": "The developer's route.", "steps": [
-      {"id": "ex188", "title": "Pass EX188: Developer in Cloud-native Applications", "why": "Containers with Podman. The base of this route.", "xp": 2500, "kind": "exam", "level": 2},
-      {"id": "ex288", "title": "Pass EX288: Advanced Developer in Cloud-native Applications", "why": "With EX188, this is the RHCE in this route.", "xp": 3500, "kind": "exam", "level": 3},
-      {"id": "ex183", "title": "Pass EX183: Enterprise Application Development", "why": "Specialist.", "xp": 2500, "kind": "exam", "level": 4},
-      {"id": "ex248", "title": "Pass EX248: Enterprise Application Server Administration", "why": "Specialist.", "xp": 2500, "kind": "exam", "level": 4},
-      {"id": "ex328", "title": "Pass EX328: Building Resilient Microservices", "why": "Specialist.", "xp": 2500, "kind": "exam", "level": 4},
-      {"id": "ex378", "title": "Pass EX378: Cloud-native Development", "why": "Specialist.", "xp": 2500, "kind": "exam", "level": 4}
-    ]},
-    {"id": "ai", "name": "AI", "route": "side", "about": "Red Hat's newest route. One exam so far.", "steps": [
-      {"id": "ex267", "title": "Pass EX267: Developer in AI", "why": "Building and serving models on OpenShift AI.", "xp": 2500, "kind": "exam", "level": 2}
-    ]},
-    {"id": "other", "name": "Other Peaks", "route": "bonus", "about": "Certifications from elsewhere. Every one is bonus XP.", "steps": [
-      {"id": "x-lfcs", "title": "LFCS, Linux Foundation Certified System Administrator", "why": "Hands-on like RHCSA, not tied to one distro.", "xp": 1200, "kind": "exam", "url": "https://training.linuxfoundation.org/certification/linux-foundation-certified-sysadmin-lfcs/"},
-      {"id": "x-linuxplus", "title": "CompTIA Linux+", "why": "Vendor-neutral Linux.", "xp": 900, "kind": "exam", "url": "https://www.comptia.org/certifications/linux"},
-      {"id": "x-lpic1", "title": "LPIC-1", "why": "Vendor-neutral Linux, two exams.", "xp": 900, "kind": "exam", "url": "https://www.lpi.org/our-certifications/lpic-1-overview/"},
-      {"id": "x-netplus", "title": "CompTIA Network+", "why": "Networking basics employers recognize.", "xp": 900, "kind": "exam", "url": "https://www.comptia.org/certifications/network"},
-      {"id": "x-ccna", "title": "Cisco CCNA", "why": "Networking in depth.", "xp": 1500, "kind": "exam", "url": "https://www.cisco.com/site/us/en/learn/training-certifications/certifications/enterprise/ccna/index.html"},
-      {"id": "x-secplus", "title": "CompTIA Security+", "why": "Often asked for in US government work.", "xp": 1000, "kind": "exam", "url": "https://www.comptia.org/certifications/security"},
-      {"id": "x-cka", "title": "CKA, Certified Kubernetes Administrator", "why": "Hands-on. Pairs well with OpenShift.", "xp": 1500, "kind": "exam", "url": "https://training.linuxfoundation.org/certification/certified-kubernetes-administrator-cka/"},
-      {"id": "x-aws", "title": "AWS Certified Cloud Practitioner", "why": "A first cloud certification.", "xp": 700, "kind": "exam", "url": "https://aws.amazon.com/certification/certified-cloud-practitioner/"}
-    ]}
-  ],
-  "titles": [
-    {"id": "rhce-el", "name": "RHCE in Enterprise Linux", "all": ["ex200", "ex342"], "xp": 1500},
-    {"id": "rhca-el", "name": "RHCA in Enterprise Linux", "all": ["ex200", "ex342"], "any": ["ex210", "ex358", "ex362", "ex403", "ex415", "ex436", "ex442"], "count": 3, "xp": 10000},
-    {"id": "rhce-ansible", "name": "RHCE in Ansible", "all": ["ex200", "ex294"], "xp": 1500},
-    {"id": "rhca-ansible", "name": "RHCA in Ansible", "all": ["ex200", "ex294"], "any": ["ex374", "ex417", "ex457", "ex467"], "count": 3, "xp": 10000},
-    {"id": "rhce-openshift", "name": "RHCE in OpenShift", "all": ["ex280", "ex380"], "xp": 1500},
-    {"id": "rhca-openshift", "name": "RHCA in OpenShift", "all": ["ex280", "ex380"], "any": ["ex282", "ex316", "ex336", "ex370", "ex430", "ex432"], "count": 3, "xp": 10000},
-    {"id": "rhce-native", "name": "RHCE in Cloud-native Applications", "all": ["ex188", "ex288"], "xp": 1500},
-    {"id": "rhca-native", "name": "RHCA in Cloud-native Applications", "all": ["ex188", "ex288"], "any": ["ex183", "ex248", "ex328", "ex378"], "count": 3, "xp": 10000}
-  ],
-  "bosses": [
-    {"id": "foothill", "name": "The Foothill Troll", "about": "Four easy drills. Beat it before you leave Base Camp.", "count": 4, "minutes": 60, "xp": 400, "pass": 70, "from": ["grep", "archive", "links", "users", "hostname", "cron"]},
-    {"id": "gate", "name": "The Gatekeeper", "about": "Six drills from the middle of the ridge.", "count": 6, "minutes": 90, "xp": 800, "pass": 70, "from": ["aging", "sudo", "firewall", "shared", "timer", "script", "tuned", "journal", "repo", "secontext"]},
-    {"id": "rhcsa", "name": "The Ridge Dragon", "about": "Twelve drills in three hours, storage and SELinux included. Beat it, then book EX200.", "count": 12, "minutes": 180, "xp": 2000, "pass": 70, "must": ["lvm", "swap", "seport", "script"], "from": ["*"]}
-  ]
+ "checked": "2026-12-30",
+ "camps": [
+  {
+   "id": "base",
+   "name": "Base Camp",
+   "route": "main",
+   "about": "Never opened a terminal? Start here.",
+   "steps": [
+    {
+     "id": "rh024",
+     "title": "Watch Red Hat's free RHEL overview (RH024)",
+     "why": "Free videos from Red Hat. A quick look at everything the RHCSA goes deep on later.",
+     "xp": 100,
+     "kind": "course",
+     "url": "https://www.redhat.com/en/services/training/rh024-red-hat-linux-technical-overview"
+    },
+    {
+     "id": "lfs101-start",
+     "title": "Enroll in LFS101, Introduction to Linux",
+     "why": "Free, from the Linux Foundation. Access is time-limited, so enroll the week you really start, and put the end date on the calendar.",
+     "xp": 50,
+     "kind": "course",
+     "url": "https://training.linuxfoundation.org/training/introduction-to-linux/"
+    },
+    {
+     "id": "lfs101-half",
+     "title": "Get halfway through LFS101",
+     "why": "Do the labs by hand. Typing them is what makes them stick.",
+     "xp": 200,
+     "kind": "course"
+    },
+    {
+     "id": "lfs101-done",
+     "title": "Finish LFS101",
+     "why": "A finished course you can put on a resume.",
+     "xp": 500,
+     "kind": "course"
+    },
+    {
+     "id": "vm",
+     "title": "Build a practice VM with Rocky 10",
+     "why": "The drills ask you to change disks, users and boot settings. Do that on a VM you can throw away, never on the PC you live on. Give it 2 GB of memory, a 20 GB disk and one empty 5 GB disk.",
+     "xp": 150,
+     "kind": "do",
+     "url": "https://rockylinux.org/download"
+    },
+    {
+     "id": "snapshot",
+     "title": "Take a snapshot of the clean VM",
+     "why": "Roll back to it before every boss fight, so old work doesn't count for you or against you.",
+     "xp": 50,
+     "kind": "do"
+    }
+   ]
+  },
+  {
+   "id": "rhcsa",
+   "name": "RHCSA Ridge",
+   "route": "main",
+   "about": "Red Hat's first big exam, EX200. Hands-on, on RHEL 10.",
+   "steps": [
+    {
+     "id": "book",
+     "title": "Pick one RHCSA 10 book or course",
+     "why": "One, not three. RH124 and RH134 are Red Hat's own classes, and RH199 is both of them at speed. A current book costs far less.",
+     "xp": 50,
+     "kind": "do",
+     "url": "https://www.redhat.com/en/services/training/red-hat-enterprise-linux"
+    },
+    {
+     "id": "o-tools",
+     "title": "Essential tools",
+     "why": "Shell, redirection, grep, SSH, archives, links, permissions, and finding answers in man pages.",
+     "xp": 100,
+     "kind": "skill",
+     "drills": [
+      "grep",
+      "archive",
+      "links"
+     ]
+    },
+    {
+     "id": "o-software",
+     "title": "Manage software",
+     "why": "RPM and Flatpak: repositories, installing and removing.",
+     "xp": 100,
+     "kind": "skill",
+     "drills": [
+      "repo",
+      "flatpak"
+     ]
+    },
+    {
+     "id": "o-scripts",
+     "title": "Simple shell scripts",
+     "why": "Conditions, loops, arguments, and using a command's output.",
+     "xp": 100,
+     "kind": "skill",
+     "drills": [
+      "script"
+     ]
+    },
+    {
+     "id": "o-running",
+     "title": "Operate running systems",
+     "why": "Boot targets, getting in when you've lost the password, processes, tuning profiles, journals.",
+     "xp": 100,
+     "kind": "skill",
+     "drills": [
+      "journal",
+      "tuned",
+      "target"
+     ]
+    },
+    {
+     "id": "o-storage",
+     "title": "Configure local storage",
+     "why": "GPT partitions, LVM and swap, without losing what's already there.",
+     "xp": 100,
+     "kind": "skill",
+     "drills": [
+      "lvm",
+      "swap"
+     ]
+    },
+    {
+     "id": "o-files",
+     "title": "Create and configure file systems",
+     "why": "VFAT, ext4, XFS, NFS, autofs, growing a volume, fixing permissions.",
+     "xp": 100,
+     "kind": "skill",
+     "drills": [
+      "shared",
+      "lvm"
+     ]
+    },
+    {
+     "id": "o-deploy",
+     "title": "Deploy, configure and maintain",
+     "why": "at, cron and systemd timers, services at boot, time, the bootloader.",
+     "xp": 100,
+     "kind": "skill",
+     "drills": [
+      "cron",
+      "timer",
+      "grub"
+     ]
+    },
+    {
+     "id": "o-net",
+     "title": "Basic networking",
+     "why": "IPv4 and IPv6 addresses, names, and what the firewall lets in.",
+     "xp": 100,
+     "kind": "skill",
+     "drills": [
+      "hostname",
+      "address",
+      "firewall"
+     ]
+    },
+    {
+     "id": "o-users",
+     "title": "Users and groups",
+     "why": "Accounts, password aging, group membership and sudo.",
+     "xp": 100,
+     "kind": "skill",
+     "drills": [
+      "users",
+      "aging",
+      "sudo"
+     ]
+    },
+    {
+     "id": "o-security",
+     "title": "Manage security",
+     "why": "Firewall, default permissions, SSH keys and SELinux. SELinux is where people lose points.",
+     "xp": 100,
+     "kind": "skill",
+     "drills": [
+      "seport",
+      "sebool",
+      "secontext"
+     ]
+    },
+    {
+     "id": "book-done",
+     "title": "Finish the book or course",
+     "why": "Every lab, not only every page.",
+     "xp": 500,
+     "kind": "course"
+    },
+    {
+     "id": "ex200-book",
+     "title": "Book the EX200 exam",
+     "why": "A date on the calendar beats another month of getting ready. Beat the RHCSA boss first.",
+     "xp": 200,
+     "kind": "do",
+     "url": "https://www.redhat.com/en/services/training/ex200-red-hat-certified-system-administrator-rhcsa-exam"
+    },
+    {
+     "id": "ex200",
+     "title": "Pass EX200: RHCSA",
+     "why": "Red Hat Certified System Administrator. Counts for both the Enterprise Linux and the Ansible route.",
+     "xp": 2500,
+     "kind": "exam",
+     "level": 2,
+     "url": "https://www.redhat.com/en/services/training/ex200-red-hat-certified-system-administrator-rhcsa-exam"
+    }
+   ]
+  },
+  {
+   "id": "wall",
+   "name": "Engineer Wall",
+   "route": "main",
+   "about": "EX342 on top of RHCSA makes you an RHCE in Enterprise Linux.",
+   "steps": [
+    {
+     "id": "rh342",
+     "title": "Study diagnostics and troubleshooting (RH342)",
+     "why": "Finding out why it's broken: boot, storage, network, applications, SELinux.",
+     "xp": 500,
+     "kind": "course",
+     "url": "https://www.redhat.com/en/resources/enterprise-linux-skills-path"
+    },
+    {
+     "id": "break-fix",
+     "title": "Break your VM ten ways and fix each",
+     "why": "The only real practice for this exam. Write down what you broke and how you found it.",
+     "xp": 400,
+     "kind": "do"
+    },
+    {
+     "id": "ex342",
+     "title": "Pass EX342: Advanced System Administrator in Enterprise Linux",
+     "why": "With RHCSA, Red Hat awards the RHCE title by itself. There's no separate RHCE exam on this route.",
+     "xp": 3500,
+     "kind": "exam",
+     "level": 3
+    }
+   ]
+  },
+  {
+   "id": "heights",
+   "name": "The Seven Heights",
+   "route": "main",
+   "about": "Specialist exams. Any three, plus the RHCE, make a Red Hat Certified Architect.",
+   "steps": [
+    {
+     "id": "ex415",
+     "title": "Pass EX415: Security, Linux",
+     "why": "Hardening and auditing.",
+     "xp": 2500,
+     "kind": "exam",
+     "level": 4
+    },
+    {
+     "id": "ex362",
+     "title": "Pass EX362: Identity Management",
+     "why": "One login for a whole network.",
+     "xp": 2500,
+     "kind": "exam",
+     "level": 4
+    },
+    {
+     "id": "ex358",
+     "title": "Pass EX358: Services Management and Automation",
+     "why": "The network services a company runs on.",
+     "xp": 2500,
+     "kind": "exam",
+     "level": 4
+    },
+    {
+     "id": "ex436",
+     "title": "Pass EX436: High Availability Clustering",
+     "why": "Services that stay up when a machine doesn't.",
+     "xp": 2500,
+     "kind": "exam",
+     "level": 4
+    },
+    {
+     "id": "ex442",
+     "title": "Pass EX442: Performance Tuning",
+     "why": "Measuring first, then making it faster.",
+     "xp": 2500,
+     "kind": "exam",
+     "level": 4
+    },
+    {
+     "id": "ex403",
+     "title": "Pass EX403: Deployment and Systems Management",
+     "why": "Looking after many machines at once.",
+     "xp": 2500,
+     "kind": "exam",
+     "level": 4
+    },
+    {
+     "id": "ex210",
+     "title": "Pass EX210: Cloud Infrastructure",
+     "why": "Running your own cloud.",
+     "xp": 2500,
+     "kind": "exam",
+     "level": 4
+    }
+   ]
+  },
+  {
+   "id": "ansible",
+   "name": "Ansible",
+   "route": "side",
+   "about": "Starts from the same RHCSA. Automating what you do by hand.",
+   "steps": [
+    {
+     "id": "ex294",
+     "title": "Pass EX294: Advanced System Administrator in Ansible",
+     "why": "With RHCSA, this is the RHCE in Ansible.",
+     "xp": 3500,
+     "kind": "exam",
+     "level": 3
+    },
+    {
+     "id": "ex374",
+     "title": "Pass EX374: Developing Automation",
+     "why": "Specialist.",
+     "xp": 2500,
+     "kind": "exam",
+     "level": 4
+    },
+    {
+     "id": "ex467",
+     "title": "Pass EX467: Managing Automation",
+     "why": "Specialist.",
+     "xp": 2500,
+     "kind": "exam",
+     "level": 4
+    },
+    {
+     "id": "ex457",
+     "title": "Pass EX457: Network Automation",
+     "why": "Specialist.",
+     "xp": 2500,
+     "kind": "exam",
+     "level": 4
+    },
+    {
+     "id": "ex417",
+     "title": "Pass EX417: Windows Automation with Ansible",
+     "why": "Specialist.",
+     "xp": 2500,
+     "kind": "exam",
+     "level": 4
+    }
+   ]
+  },
+  {
+   "id": "openshift",
+   "name": "OpenShift",
+   "route": "side",
+   "about": "Containers at company scale. Has its own optional beginner exams.",
+   "steps": [
+    {
+     "id": "ex180",
+     "title": "Pass EX180: Technologist in OpenShift",
+     "why": "Optional entry level. Doesn't count toward RHCE or RHCA.",
+     "xp": 800,
+     "kind": "exam",
+     "level": 1
+    },
+    {
+     "id": "ex156",
+     "title": "Pass EX156: Technologist in OpenShift Virtualization",
+     "why": "Optional entry level. Doesn't count toward RHCE or RHCA.",
+     "xp": 800,
+     "kind": "exam",
+     "level": 1
+    },
+    {
+     "id": "ex280",
+     "title": "Pass EX280: System Administrator in OpenShift",
+     "why": "The base of this route.",
+     "xp": 2500,
+     "kind": "exam",
+     "level": 2
+    },
+    {
+     "id": "ex380",
+     "title": "Pass EX380: Advanced System Administrator in OpenShift",
+     "why": "With EX280, this is the RHCE in OpenShift.",
+     "xp": 3500,
+     "kind": "exam",
+     "level": 3
+    },
+    {
+     "id": "ex282",
+     "title": "Pass EX282: Networking",
+     "why": "Specialist.",
+     "xp": 2500,
+     "kind": "exam",
+     "level": 4
+    },
+    {
+     "id": "ex316",
+     "title": "Pass EX316: Virtualization",
+     "why": "Specialist.",
+     "xp": 2500,
+     "kind": "exam",
+     "level": 4
+    },
+    {
+     "id": "ex336",
+     "title": "Pass EX336: Automating Virtual Machine Management",
+     "why": "Specialist.",
+     "xp": 2500,
+     "kind": "exam",
+     "level": 4
+    },
+    {
+     "id": "ex370",
+     "title": "Pass EX370: Data Foundation",
+     "why": "Specialist.",
+     "xp": 2500,
+     "kind": "exam",
+     "level": 4
+    },
+    {
+     "id": "ex430",
+     "title": "Pass EX430: Advanced Cluster Security",
+     "why": "Specialist.",
+     "xp": 2500,
+     "kind": "exam",
+     "level": 4
+    },
+    {
+     "id": "ex432",
+     "title": "Pass EX432: Advanced Cluster Management",
+     "why": "Specialist.",
+     "xp": 2500,
+     "kind": "exam",
+     "level": 4
+    }
+   ]
+  },
+  {
+   "id": "native",
+   "name": "Cloud-native applications",
+   "route": "side",
+   "about": "The developer's route.",
+   "steps": [
+    {
+     "id": "ex188",
+     "title": "Pass EX188: Developer in Cloud-native Applications",
+     "why": "Containers with Podman. The base of this route.",
+     "xp": 2500,
+     "kind": "exam",
+     "level": 2
+    },
+    {
+     "id": "ex288",
+     "title": "Pass EX288: Advanced Developer in Cloud-native Applications",
+     "why": "With EX188, this is the RHCE in this route.",
+     "xp": 3500,
+     "kind": "exam",
+     "level": 3
+    },
+    {
+     "id": "ex183",
+     "title": "Pass EX183: Enterprise Application Development",
+     "why": "Specialist.",
+     "xp": 2500,
+     "kind": "exam",
+     "level": 4
+    },
+    {
+     "id": "ex248",
+     "title": "Pass EX248: Enterprise Application Server Administration",
+     "why": "Specialist.",
+     "xp": 2500,
+     "kind": "exam",
+     "level": 4
+    },
+    {
+     "id": "ex328",
+     "title": "Pass EX328: Building Resilient Microservices",
+     "why": "Specialist.",
+     "xp": 2500,
+     "kind": "exam",
+     "level": 4
+    },
+    {
+     "id": "ex378",
+     "title": "Pass EX378: Cloud-native Development",
+     "why": "Specialist.",
+     "xp": 2500,
+     "kind": "exam",
+     "level": 4
+    }
+   ]
+  },
+  {
+   "id": "ai",
+   "name": "AI",
+   "route": "side",
+   "about": "Red Hat's newest route. One exam so far.",
+   "steps": [
+    {
+     "id": "ex267",
+     "title": "Pass EX267: Developer in AI",
+     "why": "Building and serving models on OpenShift AI.",
+     "xp": 2500,
+     "kind": "exam",
+     "level": 2
+    }
+   ]
+  },
+  {
+   "id": "other",
+   "name": "Other Peaks",
+   "route": "bonus",
+   "about": "Certifications from elsewhere. Every one is bonus XP.",
+   "steps": [
+    {
+     "id": "x-lfcs",
+     "title": "LFCS, Linux Foundation Certified System Administrator",
+     "why": "Hands-on like RHCSA, not tied to one distro.",
+     "xp": 1200,
+     "kind": "exam",
+     "url": "https://training.linuxfoundation.org/certification/linux-foundation-certified-sysadmin-lfcs/"
+    },
+    {
+     "id": "x-linuxplus",
+     "title": "CompTIA Linux+",
+     "why": "Vendor-neutral Linux.",
+     "xp": 900,
+     "kind": "exam",
+     "url": "https://www.comptia.org/certifications/linux"
+    },
+    {
+     "id": "x-lpic1",
+     "title": "LPIC-1",
+     "why": "Vendor-neutral Linux, two exams.",
+     "xp": 900,
+     "kind": "exam",
+     "url": "https://www.lpi.org/our-certifications/lpic-1-overview/"
+    },
+    {
+     "id": "x-netplus",
+     "title": "CompTIA Network+",
+     "why": "Networking basics employers recognize.",
+     "xp": 900,
+     "kind": "exam",
+     "url": "https://www.comptia.org/certifications/network"
+    },
+    {
+     "id": "x-ccna",
+     "title": "Cisco CCNA",
+     "why": "Networking in depth.",
+     "xp": 1500,
+     "kind": "exam",
+     "url": "https://www.cisco.com/site/us/en/learn/training-certifications/certifications/enterprise/ccna/index.html"
+    },
+    {
+     "id": "x-secplus",
+     "title": "CompTIA Security+",
+     "why": "Often asked for in US government work.",
+     "xp": 1000,
+     "kind": "exam",
+     "url": "https://www.comptia.org/certifications/security"
+    },
+    {
+     "id": "x-cka",
+     "title": "CKA, Certified Kubernetes Administrator",
+     "why": "Hands-on. Pairs well with OpenShift.",
+     "xp": 1500,
+     "kind": "exam",
+     "url": "https://training.linuxfoundation.org/certification/certified-kubernetes-administrator-cka/"
+    },
+    {
+     "id": "x-aws",
+     "title": "AWS Certified Cloud Practitioner",
+     "why": "A first cloud certification.",
+     "xp": 700,
+     "kind": "exam",
+     "url": "https://aws.amazon.com/certification/certified-cloud-practitioner/"
+    }
+   ]
+  },
+  {
+   "id": "career",
+   "name": "The Job",
+   "route": "bonus",
+   "about": "A certificate opens the door. These steps walk through it.",
+   "steps": [
+    {
+     "id": "j-tell",
+     "title": "Tell someone your exam date",
+     "why": "Said out loud, a date gets much harder to move.",
+     "xp": 50,
+     "kind": "do"
+    },
+    {
+     "id": "j-resume",
+     "title": "Rewrite your resume around what you can do now",
+     "why": "Lead with what you've built and run. Certificates go near the top, old job titles lower.",
+     "xp": 300,
+     "kind": "do"
+    },
+    {
+     "id": "j-show",
+     "title": "Put something you built where employers can see it",
+     "why": "A public project that works says more than a line on a resume.",
+     "xp": 300,
+     "kind": "do"
+    },
+    {
+     "id": "j-meetup",
+     "title": "Go to a Linux or Red Hat meetup",
+     "why": "Jobs travel through people. One conversation there can beat fifty applications.",
+     "xp": 250,
+     "kind": "do"
+    },
+    {
+     "id": "j-talk",
+     "title": "Talk to someone who has the job you want",
+     "why": "Ask what their week looks like and what they'd learn first today.",
+     "xp": 250,
+     "kind": "do"
+    },
+    {
+     "id": "j-apply",
+     "title": "Apply for five roles",
+     "why": "Five real ones, each with the resume adjusted to it.",
+     "xp": 500,
+     "kind": "do"
+    },
+    {
+     "id": "j-interview",
+     "title": "Do an interview",
+     "why": "It counts whether or not it leads to an offer. The second one is always easier.",
+     "xp": 500,
+     "kind": "do"
+    },
+    {
+     "id": "j-offer",
+     "title": "Accept an offer",
+     "why": "The reason for all of it.",
+     "xp": 5000,
+     "kind": "do"
+    }
+   ]
+  }
+ ],
+ "titles": [
+  {
+   "id": "rhce-el",
+   "name": "RHCE in Enterprise Linux",
+   "all": [
+    "ex200",
+    "ex342"
+   ],
+   "xp": 1500
+  },
+  {
+   "id": "rhca-el",
+   "name": "RHCA in Enterprise Linux",
+   "all": [
+    "ex200",
+    "ex342"
+   ],
+   "any": [
+    "ex210",
+    "ex358",
+    "ex362",
+    "ex403",
+    "ex415",
+    "ex436",
+    "ex442"
+   ],
+   "count": 3,
+   "xp": 10000
+  },
+  {
+   "id": "rhce-ansible",
+   "name": "RHCE in Ansible",
+   "all": [
+    "ex200",
+    "ex294"
+   ],
+   "xp": 1500
+  },
+  {
+   "id": "rhca-ansible",
+   "name": "RHCA in Ansible",
+   "all": [
+    "ex200",
+    "ex294"
+   ],
+   "any": [
+    "ex374",
+    "ex417",
+    "ex457",
+    "ex467"
+   ],
+   "count": 3,
+   "xp": 10000
+  },
+  {
+   "id": "rhce-openshift",
+   "name": "RHCE in OpenShift",
+   "all": [
+    "ex280",
+    "ex380"
+   ],
+   "xp": 1500
+  },
+  {
+   "id": "rhca-openshift",
+   "name": "RHCA in OpenShift",
+   "all": [
+    "ex280",
+    "ex380"
+   ],
+   "any": [
+    "ex282",
+    "ex316",
+    "ex336",
+    "ex370",
+    "ex430",
+    "ex432"
+   ],
+   "count": 3,
+   "xp": 10000
+  },
+  {
+   "id": "rhce-native",
+   "name": "RHCE in Cloud-native Applications",
+   "all": [
+    "ex188",
+    "ex288"
+   ],
+   "xp": 1500
+  },
+  {
+   "id": "rhca-native",
+   "name": "RHCA in Cloud-native Applications",
+   "all": [
+    "ex188",
+    "ex288"
+   ],
+   "any": [
+    "ex183",
+    "ex248",
+    "ex328",
+    "ex378"
+   ],
+   "count": 3,
+   "xp": 10000
+  }
+ ],
+ "bosses": [
+  {
+   "id": "foothill",
+   "name": "The Foothill Troll",
+   "about": "Four easy drills. Beat it before you leave Base Camp.",
+   "count": 4,
+   "minutes": 60,
+   "xp": 400,
+   "pass": 70,
+   "from": [
+    "grep",
+    "archive",
+    "links",
+    "users",
+    "hostname",
+    "cron"
+   ]
+  },
+  {
+   "id": "gate",
+   "name": "The Gatekeeper",
+   "about": "Six drills from the middle of the ridge.",
+   "count": 6,
+   "minutes": 90,
+   "xp": 800,
+   "pass": 70,
+   "from": [
+    "aging",
+    "sudo",
+    "firewall",
+    "shared",
+    "timer",
+    "script",
+    "tuned",
+    "journal",
+    "repo",
+    "secontext"
+   ]
+  },
+  {
+   "id": "rhcsa",
+   "name": "The Ridge Dragon",
+   "about": "Twelve drills in three hours, storage and SELinux included. Beat it, then book EX200.",
+   "count": 12,
+   "minutes": 180,
+   "xp": 2000,
+   "pass": 70,
+   "must": [
+    "lvm",
+    "swap",
+    "seport",
+    "script"
+   ],
+   "from": [
+    "*"
+   ]
+  }
+ ]
 }

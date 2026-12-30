@@ -1,8 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Dennis Walter Godowsky
 //! The window. It shows what the game says and asks it to do things; no rules live here.
+mod chat;
 mod dialogs;
 mod fight;
+mod flashui;
+mod fx;
 mod mountain;
 mod pages;
 mod theme;
@@ -55,6 +58,10 @@ pub fn run() -> glib::ExitCode {
         };
         w.win.present();
     });
-    app.connect_shutdown(|_| drop(WINDOW.with(|w| w.borrow_mut().take())));
+    app.connect_shutdown(|_| {
+        if let Some(w) = WINDOW.with(|w| w.borrow_mut().take()) {
+            w.stop_model();
+        }
+    });
     app.run_with_args::<&str>(&[])
 }

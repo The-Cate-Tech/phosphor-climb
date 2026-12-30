@@ -3,14 +3,14 @@
 #
 # RPM for RHEL 10 / Rocky 10 / AlmaLinux 10. Built offline from the vendored
 # tarball, which carries this spec:
-#   rpmbuild -ta phosphor-climb-0.1.0-vendored.tar.gz
+#   rpmbuild -ta phosphor-climb-0.2.0-vendored.tar.gz
 %global debug_package %{nil}
 %global app_id io.github.the_cate_tech.PhosphorClimb
 
 Name:           phosphor-climb
-Version:        0.1.0
+Version:        0.2.0
 Release:        1%{?dist}
-Summary:        A game for getting certified, with drills that are really checked
+Summary:        A game for getting certified, with checked drills (beta)
 # The program also contains Rust crates under these licences; see THIRD-PARTY.md.
 License:        GPL-3.0-or-later AND MIT AND (MIT OR Apache-2.0) AND (Unlicense OR MIT) AND Unicode-3.0
 URL:            https://github.com/The-Cate-Tech/phosphor-climb
@@ -33,13 +33,18 @@ Requires:       libglvnd-gles
 # Drills are checked over SSH.
 Requires:       openssh-clients
 Recommends:     phosphor-date
+# The coach can start a model file with its llama-server.
+Suggests:       phosphor-local-ai
 
 %description
-Red Hat's certifications as a mountain, from a first terminal to Red Hat
-Certified Architect. Steps earn XP, ranks and badges, weekly streaks forgive a
-missed week, and you set the rewards. Drills are checked on a practice VM over
-SSH, and boss fights are timed mock exams. Due dates go to Phosphor Date. No
-account, no telemetry. Not affiliated with Red Hat.
+A beta. Red Hat's certifications as a mountain, from a first terminal to Red
+Hat Certified Architect. Steps earn XP, ranks and badges, flash rounds take a
+minute, three quests wait every day, weekly streaks forgive a missed week, and
+you set the rewards. Drills are checked on a practice VM over SSH, and boss
+fights are timed mock exams. Due dates go to Phosphor Date. A model on your
+own PC can coach you, if you switch that on. Your own steps and add-on packs
+make room for other goals. No account, no telemetry. Not affiliated with Red
+Hat.
 
 %prep
 %autosetup
@@ -58,12 +63,20 @@ appstream-util validate-relax --nonet %{buildroot}%{_metainfodir}/%{app_id}.meta
 
 %files
 %license LICENSE THIRD-PARTY.md TRADEMARKS.md
-%doc README.md CHANGELOG.md DECISIONS.md PRIVACY.md
+%doc README.md BETA.md CHANGELOG.md DECISIONS.md PRIVACY.md docs/PACKS.md
 %{_bindir}/phosphor-climb
 %{_datadir}/applications/%{app_id}.desktop
 %{_metainfodir}/%{app_id}.metainfo.xml
+%dir %{_datadir}/phosphor
+%dir %{_datadir}/phosphor/tools
+%dir %{_datadir}/phosphor/guides
+%{_datadir}/phosphor/tools/phosphor-climb.json
+%{_datadir}/phosphor/guides/phosphor-climb.md
 %{_datadir}/icons/hicolor/*/apps/%{app_id}.*
 
 %changelog
+* Wed Dec 30 2026 Dennis Walter Godowsky - 0.2.0-1
+- Beta: flash rounds, daily quests, your summit, own steps and packs, coach
+
 * Wed Dec 30 2026 Dennis Walter Godowsky - 0.1.0-1
 - First version

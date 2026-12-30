@@ -13,17 +13,25 @@
       Red Hat's certifications as a mountain, from a first terminal to Red Hat Certified
       Architect. Every step earns XP, and the hard ones earn the most.
     </p>
+    <p>
+      This is a beta. It was built around one route, Linux basics to RHCSA and on, and it
+      is growing: the practice material covers RHCSA for now, and add-on packs open it to
+      other certifications and goals.
+    </p>
     <ul>
+      <li>Flash rounds: a minute of quick questions, with combos for answers in a row</li>
+      <li>Three small quests a day, and a surprise bonus for finishing all of them</li>
       <li>24 drills, checked for real on a practice VM, with new names and numbers each time</li>
       <li>Boss fights: timed mock exams where only what survives a restart counts</li>
       <li>Weekly streaks that forgive a missed week</li>
       <li>Rewards you promise yourself, locked until you've earned them</li>
       <li>Due dates and exam days, with reminders in Phosphor Date</li>
-      <li>Bonus XP for certifications from elsewhere</li>
+      <li>Your own steps, and add-on packs for other certifications</li>
+      <li>An optional coach: text chat with a model that runs on your own PC</li>
     </ul>
     <p>
-      No account and no telemetry. Not affiliated with or endorsed by Red Hat. The drills are
-      original practice tasks, not exam questions.
+      No account and no telemetry. Not affiliated with or endorsed by Red Hat. The drills and
+      questions are original practice material, not exam questions.
     </p>
   </description>
   <launchable type="desktop-id">io.github.the_cate_tech.PhosphorClimb.desktop</launchable>
@@ -47,6 +55,10 @@
       <image type="source" width="1000" height="780">https://raw.githubusercontent.com/The-Cate-Tech/phosphor-climb/main/docs/screenshots/climb.png</image>
     </screenshot>
     <screenshot>
+      <caption>A flash round: sixty seconds of quick questions</caption>
+      <image type="source" width="1000" height="780">https://raw.githubusercontent.com/The-Cate-Tech/phosphor-climb/main/docs/screenshots/flash.png</image>
+    </screenshot>
+    <screenshot>
       <caption>A drill, checked on the practice VM</caption>
       <image type="source" width="1000" height="780">https://raw.githubusercontent.com/The-Cate-Tech/phosphor-climb/main/docs/screenshots/drill.png</image>
     </screenshot>
@@ -56,6 +68,11 @@
     <color type="primary" scheme_preference="dark">#17613c</color>
   </branding>
   <releases>
+    <release version="0.2.0" date="2026-12-30">
+      <description>
+        <p>The first public beta. New: flash rounds, daily quests with a summit cache, a summit you choose with a pace to match, steps of your own, add-on packs, an optional coach on a local model, and movement throughout.</p>
+      </description>
+    </release>
     <release version="0.1.0" date="2026-12-30">
       <description>
         <p>First version: the trail, 24 checked drills, three boss fights, streaks, badges, your own rewards, and dates in Phosphor Date.</p>

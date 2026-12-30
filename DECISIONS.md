@@ -1,10 +1,10 @@
 # Decisions
 
-Chosen by Dennis on 2026-12-30: D1 to D5. The rest follow from them, and are his to change.
+Chosen by Dennis on 2026-12-30: D1 to D5 and D19 to D21. The rest follow from them, and are his to change.
 
 - **D1. Mixed proof.** Reading and courses are ticked off by you. Drills are checked. Passed exams pay the most.
 - **D2. Rewards.** XP, ranks and badges, forgiving streaks, boss fights, and real rewards you set yourself.
-- **D3. Private first, public later.** One RPM for now, built to the suite's rules so it can go public.
+- **D3. Private first, public later.** One RPM for now, built to the suite's rules so it can go public. *Replaced the same day by D19.*
 - **D4. The name is Climb**, and the icon a mountain with a flag.
 - **D5. Dates go to Phosphor Date.**
 - **D6. Drills run on a separate VM, over SSH.** They change disks, users and boot settings. Climb compares machine IDs and refuses this PC. Nothing is installed on the VM: the checks go in as one script on standard input, and only read.
@@ -20,3 +20,22 @@ Chosen by Dennis on 2026-12-30: D1 to D5. The rest follow from them, and are his
 - **D16. No drills from real exams, ever.** Candidates sign a confidentiality agreement. Contributions that look like exam content are refused.
 - **D17. Retired exams aren't listed** (EX229, EX260, EX480, EX221, EX240, EX482 on 2026-12-30).
 - **D18. Rust, GTK 4 and libadwaita**, the suite's default. The theme is copied from the suite's tokens.
+
+## 0.2.0
+
+- **D19. Public, as a beta, in the Phosphor repository** (Dennis). The vision grows as the use cases do, and the documents say in detail why it's a beta: BETA.md.
+- **D20. As fun to come back to as it can be, lively and animated.** Fitted to Dennis's own goals for now, with the door open for other people's (Dennis).
+- **D21. Room for a small local model:** a GGUF of your own, or a model that's already running, for chat about your progress or anything else. Text only, no voice (Dennis).
+- **D22. Flash rounds are 60 seconds, and the clock rests while an explanation is on screen.** Reading why you were wrong must never cost points.
+- **D23. Flash rounds pay up to 200 XP a day.** Otherwise the fastest way up the mountain would be a quiz, not the work. Past the cap they still count for practice and quests.
+- **D24. Three quests a day, each small.** They're worked out from the log, so they can't be cheated by restarting, and the same three stay all day.
+- **D25. The summit cache holds 50 to 200 XP, and you only learn how much by opening it.** A surprise is more fun than a fixed bonus. It's fixed per day, so there's nothing to re-roll.
+- **D26. Pull, not pressure.** No daily streak, nothing you lose by staying away, no notifications that nag. Rewards are for showing up; a day off costs nothing. If a mechanic makes studying feel like a debt, it goes.
+- **D27. The coach only ever connects to this PC**, enforced in code for every request. A model Climb starts itself listens on 127.0.0.1 only and is stopped when Climb closes. No model is bundled.
+- **D28. The model gets facts, not access.** Rank, XP, dates and the rest are computed by Climb and handed over as text. The model can't change anything, and is told never to invent exam content. Every answer is labelled as AI. Chats aren't saved.
+- **D29. Phosphor Local AI's connector is read-only and off** until `phosphor-climb link on` is typed at a keyboard.
+- **D30. Packs are data, never code.** Unknown keys are an error, links must be https, and XP is capped.
+- **D31. You choose the summit** (RHCSA, RHCE or RHCA). Climb counts the steps to it and, with an exam date, the pace.
+- **D32. Movement stops when the desktop asks for less of it.** Confetti, counting numbers and the breathing climber all follow GNOME's animation setting.
+- **D33. A passed exam settles the study steps before it** for counting progress. Whoever holds the RHCSA isn't asked to tick off how they studied.
+- **D34. The version reads "0.2.0 beta"** in the window. The package version is plain 0.2.0, so updates sort correctly.

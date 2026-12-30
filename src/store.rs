@@ -12,6 +12,20 @@ pub fn file() -> PathBuf {
     base.join("phosphor-climb/climb.json")
 }
 
+/// Add-on packs: your own camps, one JSON file each (docs/PACKS.md)
+pub fn packs() -> PathBuf {
+    file().with_file_name("packs")
+}
+
+/// For reading only: never moves a damaged file aside.
+pub fn load_only(path: &Path) -> Result<Save, String> {
+    match std::fs::read_to_string(path) {
+        Ok(t) => serde_json::from_str(&t).map_err(|_| "The progress file can't be read.".to_string()),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(Save::default()),
+        Err(e) => Err(e.to_string()),
+    }
+}
+
 /// The save, and what to tell the user if the old one couldn't be read.
 pub fn load(path: &Path) -> Result<(Save, Option<String>), String> {
     let text = match std::fs::read_to_string(path) {

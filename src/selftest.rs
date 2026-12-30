@@ -29,5 +29,7 @@ pub fn run() -> Result<Vec<&'static str>, String> {
     let round = store::save(&f, &g.save).is_ok() && store::load(&f).is_ok_and(|(s, _)| s == g.save);
     let _ = std::fs::remove_dir_all(&dir);
     need(round, "progress is saved and read back")?;
+    let bank = crate::flash::Bank::load();
+    need(bank.cards.len() > 100 && bank.deck(&g.save.flash_miss, 3).len() == bank.cards.len(), "the flash questions load")?;
     Ok(ok)
 }

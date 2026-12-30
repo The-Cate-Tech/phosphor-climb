@@ -1,15 +1,17 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Dennis Walter Godowsky
 use super::theme::Themer;
-use super::{dialogs, fight, pages, work};
+use super::{chat, dialogs, fight, flashui, fx, pages, work};
 use adw::prelude::*;
 use gtk::{gio, glib};
 use phosphor_climb::days::Day;
+use phosphor_climb::flash::Bank;
 use phosphor_climb::game::{Game, News};
-use phosphor_climb::{date_link, store, BYLINE, VERSION};
+use phosphor_climb::{date_link, store, BYLINE, STAGE, VERSION};
 use std::cell::{Cell, RefCell};
 use std::path::PathBuf;
 use std::rc::Rc;
+use std::sync::{Arc, Mutex};
 
 pub struct Window {
     pub win: adw::ApplicationWindow,
@@ -24,6 +26,14 @@ pub struct Window {
     /// Something is talking to the VM
     pub busy: Cell<bool>,
     pub narrow: Cell<bool>,
+    pub fx: fx::Fx,
+    pub bank: Bank,
+    /// What the screen last showed, so numbers and the climber can glide to the new place
+    pub shown_xp: Cell<u32>,
+    pub shown_at: Cell<f64>,
+    /// A model Climb started itself, and where it listens
+    pub model: Arc<Mutex<Option<std::process::Child>>>,
+    pub model_url: RefCell<String>,
     path: PathBuf,
     day: Cell<Day>,
     news: RefCell<Vec<News>>,
@@ -88,8 +98,9 @@ impl Window {
         }
         let menu = gio::Menu::new();
         for rows in [
-            &[("Log study time", "win.study"), ("Your log", "win.log")][..],
-            &[("Settings", "win.settings"), ("Keyboard shortcuts", "win.keys"), ("About Phosphor Climb", "win.about")],
+            &[("Flash round", "win.flash"), ("Coach", "win.coach"), ("Log study time", "win.study"), ("Your log", "win.log")][..],
+            &[("Settings", "win.settings"), ("Keyboard shortcuts", "win.keys")],
+            &[("Check for updates", "win.update"), ("Why this is a beta", "win.beta"), ("About Phosphor Climb", "win.about")],
         ] {
             let m = gio::Menu::new();
             rows.iter().for_each(|(l, a)| m.append(Some(l), Some(a)));
@@ -98,6 +109,8 @@ impl Window {
         let header = adw::HeaderBar::new();
         header.set_title_widget(Some(&adw::ViewSwitcher::builder().stack(&stack).policy(adw::ViewSwitcherPolicy::Wide).build()));
         header.pack_end(&gtk::MenuButton::builder().icon_name("open-menu-symbolic").menu_model(&menu).primary(true).tooltip_text("Menu").build());
+        let coach = gtk::Button::builder().label("Coach").tooltip_text("Chat with a model on this PC").action_name("win.coach").build();
+        header.pack_start(&coach);
         let low = adw::ViewSwitcherBar::builder().stack(&stack).build();
         let view = adw::ToolbarView::new();
         view.add_top_bar(&header);
@@ -107,7 +120,14 @@ impl Window {
         nav.add(&adw::NavigationPage::builder().title("Phosphor Climb").tag("main").child(&view).build());
 
         let foot = gtk::Box::builder().spacing(8).margin_start(12).margin_end(12).margin_top(3).margin_bottom(4).build();
-        let v = text(&format!("Phosphor Climb {VERSION}"), "by-line");
+        let v = gtk::Button::builder()
+            .label(format!("Phosphor Climb {VERSION} {STAGE}"))
+            .action_name("win.beta")
+            .tooltip_text("Why this is a beta")
+            .build();
+        v.add_css_class("flat");
+        v.add_css_class("by-line");
+        v.add_css_class("beta");
         let by = text(BYLINE, "by-line");
         by.set_hexpand(true);
         by.set_halign(gtk::Align::End);
@@ -120,7 +140,13 @@ impl Window {
         whole.add_bottom_bar(&foot);
         let toasts = adw::ToastOverlay::new();
         toasts.set_child(Some(&whole));
-        win.set_content(Some(&toasts));
+        let fx = fx::Fx::new();
+        let over = gtk::Overlay::new();
+        over.set_child(Some(&toasts));
+        over.add_overlay(&fx.area);
+        win.set_content(Some(&over));
+        let (game, pack_trouble) = Game::open(save, &store::packs());
+        let (xp, at) = (game.xp(), super::mountain::progress(&game));
         let narrow = adw::Breakpoint::new(adw::BreakpointCondition::parse("max-width: 700sp").expect("a fixed text"));
         narrow.add_setter(&low, "reveal", Some(&true.to_value()));
         narrow.add_setter(&header, "title-widget", Some(&adw::WindowTitle::new("Phosphor Climb", "").to_value()));
@@ -132,11 +158,17 @@ impl Window {
             nav,
             stack,
             themer,
-            game: RefCell::new(Game::new(save)),
+            game: RefCell::new(game),
             page,
             fight: RefCell::default(),
             busy: Cell::new(false),
             narrow: Cell::new(false),
+            fx,
+            bank: Bank::load(),
+            shown_xp: Cell::new(xp),
+            shown_at: Cell::new(at),
+            model: Arc::default(),
+            model_url: RefCell::default(),
             path,
             day: Cell::new(today()),
             news: RefCell::default(),
@@ -166,6 +198,16 @@ impl Window {
             let w2 = w.clone();
             glib::idle_add_local_once(move || dialogs::welcome(&w2));
         }
+        if !pack_trouble.is_empty() {
+            w.tell("A pack was left out", &pack_trouble.join("\n"));
+        }
+        let w2 = Rc::downgrade(&w);
+        w.win.connect_close_request(move |_| {
+            if let Some(w) = w2.upgrade() {
+                w.stop_model();
+            }
+            glib::Propagation::Proceed
+        });
         w.from_date();
         Ok(w)
     }
@@ -187,6 +229,10 @@ impl Window {
         act("drills", &["<Alt>3"], |w| w.go("drills"));
         act("rewards", &["<Alt>4"], |w| w.go("rewards"));
         act("dates", &["<Alt>5"], |w| w.go("dates"));
+        act("flash", &["<Ctrl>f"], flashui::open);
+        act("coach", &["<Ctrl>k"], chat::open);
+        act("update", &[], dialogs::update);
+        act("beta", &[], dialogs::beta);
         act("study", &["<Ctrl>l"], dialogs::study);
         act("log", &["<Ctrl>h"], dialogs::log);
         act("settings", &["<Ctrl>comma"], dialogs::settings);
@@ -208,6 +254,15 @@ impl Window {
             }
             glib::ControlFlow::Continue
         });
+    }
+
+    /// Ends a model that Climb started.
+    pub fn stop_model(&self) {
+        if let Some(mut c) = self.model.lock().ok().and_then(|mut m| m.take()) {
+            let _ = c.kill();
+            let _ = c.wait();
+        }
+        self.model_url.borrow_mut().clear();
     }
 
     pub fn go(&self, page: &str) {
@@ -250,6 +305,7 @@ impl Window {
 
     fn next_news(self: &Rc<Self>) {
         let Some(n) = self.news.borrow().first().cloned() else { return };
+        self.fx.burst(if n.title.contains("passed") || n.title.starts_with("RHC") { 2 } else { 1 });
         let d = adw::AlertDialog::new(Some(&n.title), Some(&n.text));
         d.add_response("ok", "Onward");
         d.set_response_appearance("ok", adw::ResponseAppearance::Suggested);

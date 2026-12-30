@@ -28,6 +28,8 @@ licenses:
 install:
 	install -Dm755 target/release/phosphor-climb $(DESTDIR)$(PREFIX)/bin/phosphor-climb
 	install -Dm644 data/$(ID).desktop $(DESTDIR)$(PREFIX)/share/applications/$(ID).desktop
+	install -Dm644 data/phosphor-climb.tools.json $(DESTDIR)/usr/share/phosphor/tools/phosphor-climb.json
+	install -Dm644 docs/guide.md $(DESTDIR)/usr/share/phosphor/guides/phosphor-climb.md
 	install -Dm644 data/$(ID).metainfo.xml $(DESTDIR)$(PREFIX)/share/metainfo/$(ID).metainfo.xml
 	install -Dm644 data/icons/hicolor/scalable/apps/$(ID).svg $(DESTDIR)$(PREFIX)/share/icons/hicolor/scalable/apps/$(ID).svg
 	for z in $(SIZES); do \
@@ -36,6 +38,7 @@ install:
 	done
 
 uninstall:
+	rm -f $(DESTDIR)/usr/share/phosphor/tools/phosphor-climb.json $(DESTDIR)/usr/share/phosphor/guides/phosphor-climb.md
 	rm -f $(DESTDIR)$(PREFIX)/bin/phosphor-climb $(DESTDIR)$(PREFIX)/share/applications/$(ID).desktop \
 	      $(DESTDIR)$(PREFIX)/share/metainfo/$(ID).metainfo.xml $(DESTDIR)$(PREFIX)/share/icons/hicolor/scalable/apps/$(ID).svg
 	for z in $(SIZES); do rm -f $(DESTDIR)$(PREFIX)/share/icons/hicolor/$${z}x$${z}/apps/$(ID).png; done

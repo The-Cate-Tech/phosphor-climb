@@ -2,11 +2,12 @@
 // Copyright (C) 2026 Dennis Walter Godowsky
 //! The five pages. Rebuilt whole after every change; there isn't much of them.
 use super::window::{text, today, Window};
-use super::{dialogs, fight, mountain};
+use super::{dialogs, fight, flashui, fx, mountain};
 use adw::prelude::*;
 use phosphor_climb::days;
-use phosphor_climb::game::{hours, Game, BADGES, RANKS};
+use phosphor_climb::game::{hours, Game, BADGES, QUEST_XP, RANKS};
 use phosphor_climb::trail::{Kind, Route, Step};
+use std::cell::Cell;
 use std::rc::Rc;
 
 fn button(label: &str, class: &str, w: &Rc<Window>, f: impl Fn(&Rc<Window>) + 'static) -> gtk::Button {
@@ -79,19 +80,40 @@ pub fn climb(w: &Rc<Window>, b: &gtk::Box) {
     let (n, name, from, to) = g.rank();
     let xp = g.xp();
 
-    let area = gtk::DrawingArea::builder().content_height(230).hexpand(true).build();
+    let area = gtk::DrawingArea::builder().content_height(196).hexpand(true).build();
     area.set_accessible_role(gtk::AccessibleRole::Img);
     let (d, of) = (
         g.trail.camps.iter().filter(|c| c.route == Route::Main).map(|c| g.camp(&c.id).0).sum::<usize>(),
         g.trail.camps.iter().filter(|c| c.route == Route::Main).map(|c| g.camp(&c.id).1).sum::<usize>(),
     );
     area.update_property(&[gtk::accessible::Property::Label(&format!("The route to the summit. {d} of {of} steps done."))]);
-    let ww = Rc::downgrade(w);
+    let pulse = Rc::new(Cell::new(0.0));
+    let (ww, p2) = (Rc::downgrade(w), pulse.clone());
     area.set_draw_func(move |a, c, x, y| {
         if let Some(w) = ww.upgrade() {
-            mountain::draw(a, c, x, y, &w.game.borrow());
+            mountain::draw(a, c, x, y, &w.game.borrow(), w.shown_at.get(), p2.get());
         }
     });
+    if fx::motion() {
+        // The climber walks to where you are now, and breathes while waiting.
+        let (ww, last) = (Rc::downgrade(w), Cell::new(0i64));
+        area.add_tick_callback(move |a, clock| {
+            let Some(w) = ww.upgrade() else { return gtk::glib::ControlFlow::Break };
+            let t = clock.frame_time();
+            if !a.is_mapped() || t - last.get() < 33_000 {
+                return gtk::glib::ControlFlow::Continue;
+            }
+            last.set(t);
+            let Ok(g) = w.game.try_borrow() else { return gtk::glib::ControlFlow::Continue };
+            let (at, to) = (w.shown_at.get(), mountain::progress(&g));
+            w.shown_at.set(if (to - at).abs() < 0.003 { to } else { at + (to - at) * 0.09 });
+            pulse.set((t % 2_600_000) as f64 / 2_600_000.0);
+            a.queue_draw();
+            gtk::glib::ControlFlow::Continue
+        });
+    } else {
+        w.shown_at.set(mountain::progress(&g));
+    }
     b.append(&area);
 
     let head = gtk::Box::new(gtk::Orientation::Horizontal, 12);
@@ -105,10 +127,70 @@ pub fn climb(w: &Rc<Window>, b: &gtk::Box) {
     x.set_wrap(false);
     head.append(&x);
     b.append(&head);
-    if let Some(to) = to {
-        b.append(&bar(f64::from(xp - from) / f64::from(to - from), "Progress to the next rank"));
+    let rank_bar = to.map(|_| bar(0.0, "Progress to the next rank"));
+    if let (Some(rb), Some(to)) = (&rank_bar, to) {
+        b.append(rb);
         b.append(&text(&format!("{} XP to {}", to - xp, RANKS[n].1), "dim-label"));
     }
+    // Numbers glide from what the screen showed last.
+    let (x2, was) = (x.clone(), w.shown_xp.replace(xp));
+    fx::count(&x, f64::from(was), f64::from(xp), move |v| {
+        x2.set_label(&format!("{} XP", v.round() as u32));
+        if let (Some(rb), Some(to)) = (&rank_bar, to) {
+            rb.set_fraction(((v - f64::from(from)) / f64::from(to - from)).clamp(0.0, 1.0));
+        }
+    });
+    let summit = g.summit().1;
+    b.append(&text(
+        &match (g.summit_left(), g.pace(now)) {
+            (0, _) => format!("Summit reached: {summit}. Choose the next one in Settings."),
+            (1, None) => format!("Your summit: {summit}. One step to go."),
+            (left, None) => format!("Your summit: {summit}. {left} steps to go. Put a date on the exam and Climb works out your pace."),
+            (left, Some((day, each))) => {
+                format!(
+                    "Your summit: {summit}, on {}. {left} steps to go: one every {} keeps you on time.",
+                    days::us(day),
+                    if each == 1 { "day".to_string() } else { format!("{each} days") }
+                )
+            }
+        },
+        "",
+    ));
+
+    // Today
+    let quests = g.quests(now);
+    let all = quests.iter().all(|q| q.done);
+    let t = tile(false);
+    if !all {
+        t.add_css_class("ready");
+    }
+    t.append(&text("TODAY", "section"));
+    for q in &quests {
+        let line = gtk::Box::new(gtk::Orientation::Horizontal, 10);
+        line.append(&mark(q.done));
+        let l = text(q.text, if q.done { "quest-done" } else { "" });
+        l.set_hexpand(true);
+        line.append(&l);
+        let p = text(&format!("+{QUEST_XP}"), if q.done { "dim-label" } else { "xp" });
+        p.set_wrap(false);
+        line.append(&p);
+        t.append(&line);
+    }
+    let low = gtk::Box::new(gtk::Orientation::Horizontal, 10);
+    let cache = text(
+        &match g.cache_found(now) {
+            Some(xp) => format!("Summit cache opened: +{xp} XP. A new one waits tomorrow."),
+            None => "Finish all three to open today's summit cache. What's inside changes every day.".to_string(),
+        },
+        "dim-label",
+    );
+    cache.set_hexpand(true);
+    low.append(&cache);
+    let play = button("Flash round", "suggested-action pill", w, flashui::open);
+    play.set_tooltip_text(Some("A minute of quick questions (Ctrl+F)"));
+    low.append(&play);
+    t.append(&low);
+    b.append(&t);
 
     let f = gtk::Box::builder()
         .spacing(12)
@@ -122,7 +204,7 @@ pub fn climb(w: &Rc<Window>, b: &gtk::Box) {
         Some(s) => {
             t.append(&text(&s.title, "big"));
             let id = s.id.clone();
-            let go = button("Open", "suggested-action", w, move |w| dialogs::step(w, &id));
+            let go = button("Open", "", w, move |w| dialogs::step(w, &id));
             go.set_halign(gtk::Align::Start);
             go.set_valign(gtk::Align::End);
             go.set_vexpand(true);
@@ -139,6 +221,26 @@ pub fn climb(w: &Rc<Window>, b: &gtk::Box) {
     t.append(&text("THIS WEEK", "section"));
     t.append(&text(&if off { "Taking it off".to_string() } else { format!("{} of {}", hours(m), hours(goal)) }, "big"));
     t.append(&bar(if off { 0.0 } else { m as f64 / goal as f64 }, "Progress to the weekly goal"));
+    let dots = gtk::Box::new(gtk::Orientation::Horizontal, 5);
+    let mut met = 0;
+    for wk in week - 7..=week {
+        let dot = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+        dot.add_css_class("week");
+        dot.set_valign(gtk::Align::Center);
+        if g.save.off.contains(&wk) {
+            dot.add_css_class("rest");
+        } else if g.week_minutes(wk) >= g.goal(wk) {
+            dot.add_css_class("met");
+            met += 1;
+        } else if wk == week {
+            dot.add_css_class("now");
+        }
+        dots.append(&dot);
+    }
+    dots.set_accessible_role(gtk::AccessibleRole::Img);
+    dots.update_property(&[gtk::accessible::Property::Label(&format!("Goal reached in {met} of the last 8 weeks"))]);
+    dots.set_tooltip_text(Some("Your last 8 weeks"));
+    t.append(&dots);
     let rest = match s.rest {
         0 => "no rest weeks saved".to_string(),
         1 => "1 rest week saved".into(),
@@ -218,6 +320,33 @@ pub fn trail(w: &Rc<Window>, b: &gtk::Box) {
         }
         b.append(&p);
     }
+    let p = group("Your own steps", "Anything else that moves you forward. You decide what it's worth.");
+    p.set_header_suffix(Some(&button("Add", "", w, dialogs::own)));
+    if g.save.own.is_empty() {
+        p.add(&row("Nothing of your own yet", "For example: finish a chapter, fix something on your home server, teach someone a command."));
+    }
+    for o in &g.save.own {
+        let r = row(&o.title, &o.done.map_or(String::new(), |d| format!("Done {}", days::us(d))));
+        r.add_prefix(&mark(o.done.is_some()));
+        let x = text(&format!("+{}", o.xp), if o.done.is_some() { "dim-label" } else { "xp" });
+        x.set_wrap(false);
+        r.add_suffix(&x);
+        let id = o.id;
+        if o.done.is_none() {
+            r.add_suffix(&button("Done", "suggested-action", w, move |w| w.change(|g, t| g.own_done(id, t))));
+        }
+        let x = button("", "flat", w, move |w| {
+            w.change(|g, _| {
+                g.own_drop(id);
+                vec![]
+            })
+        });
+        x.set_icon_name("user-trash-symbolic");
+        x.set_tooltip_text(Some("Remove this step, and its XP"));
+        r.add_suffix(&x);
+        p.add(&r);
+    }
+    b.append(&p);
     let p = group("Titles", "Red Hat awards these by itself once you hold the exams, and so does Climb.");
     for t in &g.trail.titles {
         let n = t.all.iter().filter(|e| g.done(e)).count() + t.any.iter().filter(|e| g.done(e)).count().min(t.count);
@@ -248,6 +377,20 @@ pub fn drills(w: &Rc<Window>, b: &gtk::Box) {
         },
     );
     r.add_suffix(&button(if vm.is_empty() { "Set up" } else { "Change" }, if vm.is_empty() { "suggested-action" } else { "" }, w, dialogs::vm));
+    p.add(&r);
+    b.append(&p);
+
+    let p = group("Flash rounds", "A minute of quick questions on commands. No VM needed, and good for a spare moment.");
+    let best = g.save.flash_best;
+    let r = row(
+        "Flash round",
+        &format!(
+            "{} questions. Ones you miss come back sooner.{}",
+            w.bank.cards.len(),
+            if best > 0 { format!(" Record: {best} points.") } else { String::new() }
+        ),
+    );
+    r.add_suffix(&button("Play", "suggested-action", w, flashui::open));
     p.add(&r);
     b.append(&p);
 

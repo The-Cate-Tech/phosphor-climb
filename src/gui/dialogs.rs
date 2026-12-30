@@ -1,13 +1,15 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Dennis Walter Godowsky
 use super::window::{text, today, Window};
-use super::{fight, theme, work};
+use super::{chat, fight, theme, work};
 use adw::prelude::*;
 use gtk::glib;
 use phosphor_climb::days::{self, Day};
+use phosphor_climb::game::SUMMITS;
 use phosphor_climb::game::{hours, Due, Goal, Reward, What};
 use phosphor_climb::trail::Kind;
-use phosphor_climb::{drills, APP_ID, BYLINE, VERSION};
+use phosphor_climb::update::{self, Update};
+use phosphor_climb::{drills, APP_ID, BYLINE, STAGE, VERSION};
 use std::cell::Cell;
 use std::rc::Rc;
 
@@ -400,6 +402,22 @@ pub fn settings(w: &Rc<Window>) {
     p.add(&goal);
     p.add(&off);
     page.add(&p);
+    let h = adw::PreferencesGroup::builder().title("Where you're headed").build();
+    let summit = adw::ComboRow::builder()
+        .title("Your summit")
+        .subtitle("Climb counts the steps and sets your pace to here")
+        .model(&gtk::StringList::new(&SUMMITS.map(|s| s.1)))
+        .build();
+    summit.set_selected(SUMMITS.iter().position(|s| s.0 == w.game.borrow().save.summit).unwrap_or(0) as u32);
+    h.add(&summit);
+    let coach = adw::ActionRow::builder()
+        .title("Coach")
+        .subtitle(if w.game.borrow().save.coach.on { "On: a model on this PC" } else { "Off. Chat with a model on this PC about your progress" })
+        .build();
+    let coach_set = gtk::Button::builder().label("Set up").valign(gtk::Align::Center).build();
+    coach.add_suffix(&coach_set);
+    h.add(&coach);
+    page.add(&h);
     let l = adw::PreferencesGroup::builder().title("Look").build();
     let look = adw::ComboRow::builder().title("Colors").model(&gtk::StringList::new(&theme::LOOKS.map(|l| l.1))).build();
     look.set_selected(theme::LOOKS.iter().position(|l| l.0 == w.game.borrow().save.look).unwrap_or(0) as u32);
@@ -407,6 +425,19 @@ pub fn settings(w: &Rc<Window>) {
     page.add(&l);
     let d = adw::PreferencesDialog::new();
     d.add(&page);
+    let w2 = w.clone();
+    summit.connect_selected_notify(move |c| {
+        let id = SUMMITS[c.selected() as usize % SUMMITS.len()].0;
+        w2.change(|g, _| {
+            g.save.summit = id.into();
+            vec![]
+        });
+    });
+    let (w2, d2) = (w.clone(), d.clone());
+    coach_set.connect_clicked(move |_| {
+        d2.close();
+        chat::setup(&w2);
+    });
     let w2 = w.clone();
     look.connect_selected_notify(move |c| {
         let id = theme::LOOKS[c.selected() as usize % theme::LOOKS.len()].0;
@@ -450,18 +481,20 @@ pub fn settings(w: &Rc<Window>) {
 pub fn welcome(w: &Rc<Window>) {
     let d = adw::AlertDialog::new(
         Some("Welcome to the mountain"),
-        Some("Each step on the Trail earns XP. Drills are checked for real on a practice VM, bosses are timed mock exams, and you choose what you win.\n\nAlready past some of it? Open those steps and mark them done."),
+        Some("Steps on the Trail earn XP. Flash rounds take a minute, drills are checked for real on a practice VM, and three small quests wait every day.\n\nWhere are you headed first? You can change it later in Settings."),
     );
-    d.add_responses(&[("later", "Look around"), ("go", "Open the first step")]);
-    d.set_response_appearance("go", adw::ResponseAppearance::Suggested);
-    d.set_default_response(Some("go"));
-    d.set_close_response("later");
+    d.add_responses(&[("rhca-el", "RHCA"), ("rhce-el", "RHCE"), ("ex200", "RHCSA")]);
+    d.set_response_appearance("ex200", adw::ResponseAppearance::Suggested);
+    d.set_default_response(Some("ex200"));
+    d.set_close_response("ex200");
     let w2 = w.clone();
-    d.connect_response(Some("go"), move |_, _| {
-        let id = w2.game.borrow().next().map(|s| s.id.clone());
-        if let Some(id) = id {
-            step(&w2, &id);
-        }
+    d.connect_response(None, move |_, id| {
+        let id = id.to_string();
+        w2.change(|g, _| {
+            g.save.summit = id;
+            vec![]
+        });
+        w2.say("Already past some steps? Open them on the Trail and mark them done");
     });
     d.present(Some(&w.win));
 }
@@ -469,22 +502,103 @@ pub fn welcome(w: &Rc<Window>) {
 pub fn keys(w: &Rc<Window>) {
     w.tell(
         "Keyboard shortcuts",
-        "Alt+1 to Alt+5  The five pages\nCtrl+L  Log study time\nCtrl+H  Your log\nCtrl+,  Settings\nF1  About\nCtrl+Q  Close",
+        "Alt+1 to Alt+5  The five pages\nCtrl+F  Flash round (1 to 4 answer)\nCtrl+K  Coach\nCtrl+L  Log study time\nCtrl+H  Your log\nCtrl+,  Settings\nF1  About\nCtrl+Q  Close",
     );
+}
+
+pub fn own(w: &Rc<Window>) {
+    let b = column();
+    let d = dialog("A step of your own", &b, 440);
+    let p = adw::PreferencesGroup::new();
+    let name = adw::EntryRow::builder().title("What will you do?").build();
+    const WORTH: [u32; 5] = [25, 50, 100, 250, 500];
+    let worth = adw::ComboRow::builder()
+        .title("Worth")
+        .model(&gtk::StringList::new(&WORTH.map(|x| format!("{x} XP")).each_ref().map(String::as_str)))
+        .build();
+    worth.set_selected(2);
+    p.add(&name);
+    p.add(&worth);
+    b.append(&p);
+    b.append(&text("An evening's work is about 100 XP. A finished course is 500.", "dim-label"));
+    let x = button("Add it", "suggested-action pill");
+    x.set_halign(gtk::Align::Center);
+    x.set_sensitive(false);
+    let y = x.clone();
+    name.connect_changed(move |n| y.set_sensitive(!n.text().trim().is_empty()));
+    let go = {
+        let (w, d, name) = (w.clone(), d.clone(), name.clone());
+        move || {
+            if name.text().trim().is_empty() {
+                return;
+            }
+            d.force_close();
+            w.change(|g, _| {
+                g.own_add(&name.text(), WORTH[worth.selected() as usize % WORTH.len()]);
+                vec![]
+            });
+        }
+    };
+    let g = go.clone();
+    name.connect_entry_activated(move |_| g());
+    x.connect_clicked(move |_| go());
+    b.append(&x);
+    d.present(Some(&w.win));
+}
+
+pub fn beta(w: &Rc<Window>) {
+    let d = adw::AlertDialog::new(
+        Some("Why this is a beta"),
+        Some("Climb is new, and it was built around one person's route: Linux basics, then RHCSA, then on up Red Hat's ladder.\n\n\u{2022} The drills and flash questions cover RHCSA. Everything above it is ticked off by you for now.\n\u{2022} The questions were written with AI help and haven't all been checked by a certified admin. If one looks wrong, trust the man page and report it.\n\u{2022} The XP, ranks and quests are first guesses. They'll be tuned as people really use them.\n\u{2022} Red Hat changes its exams. The list here has a date on it.\n\u{2022} The coach has had little testing with real models.\n\nYour progress is kept through updates. Where this is going: trails for other certifications and other goals, as packs anyone can write.\n\nBETA.md in the project has the full list."),
+    );
+    d.add_responses(&[("report", "Report something"), ("ok", "Close")]);
+    d.set_default_response(Some("ok"));
+    d.set_close_response("ok");
+    let w2 = w.clone();
+    d.connect_response(Some("report"), move |_, _| w2.open_link("https://github.com/The-Cate-Tech/phosphor-climb/issues"));
+    d.present(Some(&w.win));
+}
+
+pub fn update(w: &Rc<Window>) {
+    w.say("Asking the Phosphor repository\u{2026}");
+    let w = w.clone();
+    work(update::check, move |r| match r {
+        Some(Update::Newest) => w.tell("You have the newest version", &format!("Phosphor Climb {VERSION} {STAGE}")),
+        Some(Update::Ready(v)) => {
+            let d =
+                adw::AlertDialog::new(Some("An update is ready"), Some(&format!("Version {v} is in the Phosphor repository. Software installs it.")));
+            d.add_responses(&[("no", "Later"), ("go", "Open Software")]);
+            d.set_response_appearance("go", adw::ResponseAppearance::Suggested);
+            d.set_close_response("no");
+            let w2 = w.clone();
+            d.connect_response(Some("go"), move |_, _| {
+                if std::process::Command::new("gnome-software").arg("--mode=updates").spawn().is_err() {
+                    w2.tell("Software isn't installed", "In a terminal: sudo dnf upgrade phosphor-climb");
+                }
+            });
+            d.present(Some(&w.win));
+        }
+        Some(Update::NotFromRpm) => w.tell(
+            "This copy wasn't installed from the RPM",
+            "Updates come through the Phosphor repository. Install phosphor-climb from there and it updates with the rest of the system.",
+        ),
+        Some(Update::Trouble(e)) => w.tell("Couldn't check", &e),
+        None => w.say("Something went wrong inside Climb. Please try again."),
+    });
 }
 
 pub fn about(w: &Rc<Window>) {
     let d = adw::AboutDialog::builder()
         .application_name("Phosphor Climb")
         .application_icon(APP_ID)
-        .version(VERSION)
+        .version(format!("{VERSION} {STAGE}"))
         .developer_name(BYLINE.trim_start_matches("By "))
         .developers(["Dennis Walter Godowsky", "Written with Claude (Anthropic) as a programming assistant"])
         .copyright("\u{a9} 2026 Dennis Walter Godowsky")
         .license_type(gtk::License::Gpl30)
         .website("https://github.com/The-Cate-Tech/phosphor-climb")
         .issue_url("https://github.com/The-Cate-Tech/phosphor-climb/issues")
-        .comments("Certifications as a mountain. No account, no telemetry.\n\nNot affiliated with or endorsed by Red Hat. Red Hat, RHCSA, RHCE and RHCA are trademarks of Red Hat, Inc. The drills are original practice tasks, not exam questions. Other certification names belong to their owners.")
+        .comments("Certifications as a mountain. A beta: it's growing, and so is what it's for. No account, no telemetry.\n\nNot affiliated with or endorsed by Red Hat. Red Hat, RHCSA, RHCE and RHCA are trademarks of Red Hat, Inc. The drills and questions are original practice material, not exam questions. Other certification names belong to their owners.")
         .build();
     d.present(Some(&w.win));
 }

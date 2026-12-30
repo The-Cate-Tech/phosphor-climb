@@ -1,0 +1,9 @@
+{
+  "name": "Example pack",
+  "about": "Copy this file, rename it, and make it yours",
+  "steps": [
+    {"title": "Read docs/PACKS.md", "why": "It's short.", "xp": 25},
+    {"title": "Finish a course for your own goal", "xp": 500, "kind": "course"},
+    {"title": "Pass your exam", "xp": 1500, "kind": "exam", "url": "https://example.com"}
+  ]
+}

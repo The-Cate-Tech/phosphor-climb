@@ -1,0 +1,12 @@
+{
+  "format": 1,
+  "app": "Phosphor Climb",
+  "id": "io.github.the_cate_tech.PhosphorClimb",
+  "prefix": "climb",
+  "about": "Says how the user's certification climb is going: rank, streak, next step, dates and today's quests. Only reads",
+  "schema": ["/usr/bin/phosphor-climb", "--tool-schema"],
+  "call": ["/usr/bin/phosphor-climb", "call"],
+  "asks_user": [],
+  "switch_on": "phosphor-climb link on",
+  "guide": "/usr/share/phosphor/guides/phosphor-climb.md"
+}

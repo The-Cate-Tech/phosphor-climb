@@ -27,12 +27,36 @@ pub mod modern {
     pub const FONT: &str = r#""Inter", "Noto Sans", "Cantarell", "DejaVu Sans", sans-serif"#;
 }
 
+/// Styles for what moves. GTK leaves animations out when the desktop asks for less motion.
+const MOVING: &str = r#"
+@keyframes pop { 0% { transform: scale(0.5); opacity: 0; } 60% { transform: scale(1.18); opacity: 1; } 100% { transform: scale(1); } }
+@keyframes breathe { 0% { box-shadow: 0 0 0 0 alpha(GREEN, 0); } 50% { box-shadow: 0 0 0 5px alpha(GREEN, 0.16); } 100% { box-shadow: 0 0 0 0 alpha(GREEN, 0); } }
+.pop { animation: pop 340ms ease-out; }
+.tile { transition: border-color 200ms ease, box-shadow 200ms ease; }
+.tile.ready { border-color: GREEN; animation: breathe 2.2s ease-in-out infinite; }
+.mult { color: GREEN; font-weight: 800; font-size: 1.7em; font-feature-settings: "tnum"; }
+button.answer { padding: 13px 16px; font-weight: normal; font-size: 1.04em; transition: none; }
+button.answer.right { background-color: alpha(GREEN, 0.28); box-shadow: inset 0 0 0 1.5px GREEN; }
+button.answer.wrong { background-color: alpha(RED, 0.24); box-shadow: inset 0 0 0 1.5px RED; }
+.timer trough, .timer progress { min-height: 10px; }
+.timer.low progress { background-color: AMBER; }
+.bubble { border-radius: 16px; padding: 10px 14px; }
+.bubble.me { background-color: alpha(currentColor, 0.10); }
+.bubble.ai { border: 1px solid LINE; background-color: @card_bg_color; }
+button.beta { color: AMBER; opacity: 1; }
+.week { min-width: 11px; min-height: 11px; border-radius: 99px; box-shadow: inset 0 0 0 1.5px alpha(currentColor, 0.30); }
+.week.met { background-color: GREEN; box-shadow: none; }
+.week.now { box-shadow: inset 0 0 0 1.5px GREEN; }
+.week.rest { opacity: 0.35; }
+.quest-done { color: GREEN; }
+"#;
+
 fn base_css(look: &str) -> String {
     let (green, amber, red, line, code) = match look {
         "modern" => (modern::GREEN, modern::AMBER, modern::RED, "rgba(255,255,255,0.20)", modern::STATUS_BG),
         _ => ("@success_color", "@warning_color", "@error_color", "alpha(currentColor,0.18)", "alpha(currentColor,0.06)"),
     };
-    format!(
+    let css = format!(
         r#"
 .by-line {{ font-size: 0.72em; opacity: 0.6; }}
 .by-line button, button.by-line {{ font-size: 0.78em; min-height: 0; padding: 1px 6px; font-weight: normal; }}
@@ -53,7 +77,8 @@ fn base_css(look: &str) -> String {
 .bar trough, .bar progress {{ min-height: 8px; border-radius: 99px; }}
 .pick {{ padding: 4px 12px; }}
 "#
-    )
+    );
+    css + &MOVING.replace("GREEN", green).replace("AMBER", amber).replace("RED", red).replace("LINE", line)
 }
 
 /// Phosphor Modern as libadwaita colors. libadwaita 1.6+ reads CSS variables,
