@@ -560,7 +560,7 @@ pub fn beta(w: &Rc<Window>) {
 }
 
 pub fn update(w: &Rc<Window>) {
-    w.say("Asking the Phosphor repository\u{2026}");
+    w.say("Asking your package manager\u{2026}");
     let w = w.clone();
     work(update::check, move |r| match r {
         Some(Update::Newest) => w.tell("You have the newest version", &format!("Phosphor Climb {VERSION} {STAGE}")),
@@ -572,8 +572,8 @@ pub fn update(w: &Rc<Window>) {
             d.set_close_response("no");
             let w2 = w.clone();
             d.connect_response(Some("go"), move |_, _| {
-                if std::process::Command::new("gnome-software").arg("--mode=updates").spawn().is_err() {
-                    w2.tell("Software isn't installed", "In a terminal: sudo dnf upgrade phosphor-climb");
+                if !update::open_software() {
+                    w2.tell("No software app was found", "In a terminal: sudo dnf upgrade phosphor-climb");
                 }
             });
             d.present(Some(&w.win));

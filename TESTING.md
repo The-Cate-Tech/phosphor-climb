@@ -33,3 +33,11 @@ Every test here was run by Claude (Anthropic) in a cloud workspace on 2026-12-30
 6. Drop docs/packs/example.json into `~/.local/share/phosphor-climb/packs/`, restart, and look under Bonus.
 7. Set up the practice VM and do one drill wrong, then right.
 8. Put a day on EX200 and add it to Phosphor Date. Check the pace line on the Climb page.
+
+## The update check after the change of 2026-12-30 (not released)
+
+By Claude, in a cloud container. Dennis has not tested it.
+
+- Tested: its unit tests for reading PackageKit's and dnf's answers pass.
+- Tested with Phosphor Mic, not with Phosphor Climb: the two commands themselves, on Rocky 10.3 as an ordinary account with a signed test repository offering a newer version. `pkcon -p get-updates` reported it; `dnf -q --assumeno check-update` exited with 0 and reported nothing.
+- Not tested: the button clicked in Phosphor Climb's window; opening Discover on KDE; Fedora. No RPM was built from this change.
