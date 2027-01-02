@@ -23,7 +23,7 @@ Every test here was run by Claude (Anthropic) in a cloud workspace on 2026-12-30
 - The Gatekeeper and the Ridge Dragon as whole fights.
 - Whether any of it is fun after a month. That's what the beta is for.
 
-## By hand, on Petra
+## By hand, on a real PC
 
 1. Install, open from the menu, check the icon and that "beta" shows at the bottom left.
 2. Play a flash round. Get one wrong on purpose and read the explanation.
