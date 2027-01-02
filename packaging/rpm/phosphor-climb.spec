@@ -3,12 +3,14 @@
 #
 # RPM for RHEL 10 / Rocky 10 / AlmaLinux 10. Built offline from the vendored
 # tarball, which carries this spec:
-#   rpmbuild -ta phosphor-climb-0.2.0-vendored.tar.gz
+#   rpmbuild -ta phosphor-climb-0.2.1-vendored.tar.gz
+# A package names the computer that built it; this says none.
+%global _buildhost localhost
 %global debug_package %{nil}
 %global app_id io.github.the_cate_tech.PhosphorClimb
 
 Name:           phosphor-climb
-Version:        0.2.0
+Version:        0.2.1
 Release:        1%{?dist}
 Summary:        A game for getting certified, with checked drills (beta)
 # The program also contains Rust crates under these licences; see THIRD-PARTY.md.
@@ -75,6 +77,9 @@ appstream-util validate-relax --nonet %{buildroot}%{_metainfodir}/%{app_id}.meta
 %{_datadir}/icons/hicolor/*/apps/%{app_id}.*
 
 %changelog
+* Fri Jan 01 2027 Dennis Walter Godowsky - 0.2.1-1
+- Check for updates gives a real answer
+
 * Wed Dec 30 2026 Dennis Walter Godowsky - 0.2.0-1
 - Beta: flash rounds, daily quests, your summit, own steps and packs, coach
 

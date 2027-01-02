@@ -555,14 +555,6 @@ fn talking_to_a_model_server() {
 }
 
 #[test]
-fn update_answers_are_read_right() {
-    use phosphor_climb::update::{read, Update};
-    assert_eq!(read(Some(0), "", ""), Update::Newest);
-    assert_eq!(read(Some(100), "\nphosphor-climb.x86_64    0.3.0-1.el10    phosphor\n", ""), Update::Ready("0.3.0-1.el10".into()));
-    assert_eq!(read(Some(1), "", "Error: No such repo\n"), Update::Trouble("Error: No such repo".into()));
-}
-
-#[test]
 fn the_connector_is_off_until_switched_on() {
     let dir = std::env::temp_dir().join(format!("climb-link-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();

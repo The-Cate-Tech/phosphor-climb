@@ -68,6 +68,11 @@
     <color type="primary" scheme_preference="dark">#17613c</color>
   </branding>
   <releases>
+    <release version="0.2.1" date="2027-01-01">
+      <description>
+        <p>Check for updates gives a real answer: it no longer says "the newest" when nobody could look.</p>
+      </description>
+    </release>
     <release version="0.2.0" date="2026-12-30">
       <description>
         <p>The first public beta. New: flash rounds, daily quests with a summit cache, a summit you choose with a pace to match, steps of your own, add-on packs, an optional coach on a local model, and movement throughout.</p>

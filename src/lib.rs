@@ -12,6 +12,7 @@ pub mod selftest;
 pub mod store;
 pub mod trail;
 pub mod update;
+mod update_check;
 
 pub const APP_ID: &str = "io.github.the_cate_tech.PhosphorClimb";
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
